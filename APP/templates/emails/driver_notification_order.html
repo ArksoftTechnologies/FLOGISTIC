@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Delivery Order</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #333; background: #f9f9f9; }
+        .container { background: white; padding: 20px; border-radius: 8px; max-width: 600px; margin: auto; }
+        .header { text-align: center; padding-bottom: 10px; border-bottom: 1px solid #ddd; }
+        .logo { max-height: 60px; }
+        .content { padding: 20px 0; }
+        .footer { font-size: 0.9em; color: #888; text-align: center; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="{{ logo_url }}" alt="{{ APP_name }} Logo" class="logo">
+            <h2>New Delivery Task Available</h2>
+        </div>
+        <div class="content">
+            <p>Hello {{ driver.full_name }},</p>
+            <p>A new delivery order has just been placed and is available for pickup.</p>
+            <ul>
+                <li><strong>Pickup Address:</strong> {{ order.pickup_address }}</li>
+                <li><strong>Delivery Address:</strong> {{ order.delivery_address }}</li>
+                <li><strong>Receiver:</strong> {{ order.receiver_name }}</li>
+                <li><strong>Receiver Phone:</strong> {{ order.receiver_phone }}</li>
+                <li><strong>Scheduled Time:</strong> {{ order.scheduled_time.strftime('%Y-%m-%d %H:%M') if order.scheduled_time else 'ASAP' }}</li>
+            </ul>
+            <p>Please log in to your dashboard to accept this task.</p>
+        </div>
+        <div class="footer">
+            &copy; {{ APP_name }} Logistics. All rights reserved.
+        </div>
+    </div>
+</body>
+</html>

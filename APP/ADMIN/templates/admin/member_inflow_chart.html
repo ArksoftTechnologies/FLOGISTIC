@@ -1,0 +1,377 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="">
+    {% include 'sidebar.html' %}
+    {% include 'flash.html' %}
+
+    <div class="content-wrapper">
+        <div class="container-full">
+            <section class="content">
+                <div class="row">
+                    <div class="col-xl-12 col-md-12 col-12">
+                        <div class="box">
+                            <div class="box-header bg-gradient-primary text-white p-4 rounded-top d-flex justify-content-between align-items-center">
+                                <h4 class="box-title mb-0 fw-bold">📊 Member Inflow Chart</h4>
+                                <select id="yearSelect" class="form-select bg-light text-dark" style="width: 150px;">
+                                    <!-- Years will be populated dynamically -->
+                                </select>
+                            </div>
+
+                            <div class="box-body d-flex justify-content-center">
+                                <canvas id="inflowChart" style="max-width: 600px; max-height: 400px;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-12 col-md-12 col-12">
+    <div class="box">
+        <div class="box-header bg-gradient-primary text-white p-4 rounded-top d-flex justify-content-between align-items-center">
+            <h4 class="box-title mb-0 fw-bold">📊 Attendance Report</h4>
+
+            <div class="d-flex gap-2">
+                <select id="serviceSelect" class="form-select bg-light text-dark" style="width: 200px;">
+                    <option value="all">All Services</option>
+                    {% for service in services %}
+                        <option value="{{ service.id }}">{{ service.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <select id="attyearSelect" class="form-select bg-light text-dark" style="width: 150px;">
+                    {% for y in years %}
+                        <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+                <select id="attmonthSelect" class="form-select bg-light text-dark" style="width: 150px;">
+                    <option value="">All Months</option>
+                    {% for m in range(1, 13) %}
+                        <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>
+                            {{ calendar.month_name[m] }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+            </div>
+        </div>
+
+        <div class="box-body d-flex justify-content-center">
+            <canvas id="attendanceChart" style="max-width: 100%; max-height: 450px;"></canvas>
+        </div>
+        <div class="btn-group" role="group" aria-label="Chart Type">
+    <button type="button" class="btn btn-sm btn-outline-primary" onclick="changeChartType('bar')">Bar</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="changeChartType('line')">Line</button>
+<button class="btn btn-sm btn-outline-success" onclick="exportChartDataToCSV()">Export CSV</button>
+
+        </div>
+
+    </div>
+</div>
+
+                </div>
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="box"
+                             style="min-height: 500px; display: flex; flex-direction: column; justify-content: center;">
+                            <div class="box-header bg-gradient-success text-white p-4 rounded-top">
+                                <h4 class="box-title mb-0 fw-bold">👥 Gender Distribution</h4>
+                            </div>
+                            <div class="box-body d-flex justify-content-center align-items-center"
+                                 style="min-height: 400px;">
+                                <canvas id="genderChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="box">
+                            <div class="box-header bg-gradient-warning text-white p-4 rounded-top">
+                                <h4 class="box-title mb-0 fw-bold">🎂 Birthday Distribution</h4>
+                            </div>
+                            <div class="box-body d-flex justify-content-center">
+                                <canvas id="birthdayChart" style="max-width: 400px; max-height: 400px;"></canvas>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+{% block script %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+function changeChartType(type) {
+    attendanceChart.config.type = type;
+    attendanceChart.update();
+}
+
+function exportChartDataToCSV() {
+    const labels = attendanceChart.data.labels;
+    const datasets = attendanceChart.data.datasets;
+
+    let csv = "Date,Male,Female,Children\n";
+    labels.forEach((label, index) => {
+        const row = [
+            label,
+            datasets[0].data[index] || 0,
+            datasets[1].data[index] || 0,
+            datasets[2].data[index] || 0
+        ].join(",");
+        csv += row + "\n";
+    });
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "attendance_report.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+
+    const ctx = document.getElementById("attendanceChart").getContext("2d");
+
+    const attendanceChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Male',
+                    data: [],
+                    backgroundColor: '#4e73df'
+                },
+                {
+                    label: 'Female',
+                    data: [],
+                    backgroundColor: '#e83e8c'
+                },
+                {
+                    label: 'Children',
+                    data: [],
+                    backgroundColor: '#f6c23e'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top'
+                },
+                title: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'No. of People'
+                    }
+                }
+            }
+        }
+    });
+
+    function loadAttendanceData() {
+    const year = document.getElementById("attyearSelect").value;
+    const month = document.getElementById("attmonthSelect").value;
+    const serviceId = document.getElementById("serviceSelect").value;
+
+    const url = `{{ url_for('admin_bp.attendance_chart_data', church_slug=church.slug) }}?year=${year}&month=${month}&service_id=${serviceId === 'all' ? '' : serviceId}`;
+
+    fetch(url)
+        .then(res => res.json())
+        .then(data => {
+            attendanceChart.data.labels = data.labels;
+            attendanceChart.data.datasets[0].data = data.male;
+            attendanceChart.data.datasets[1].data = data.female;
+            attendanceChart.data.datasets[2].data = data.children;
+            attendanceChart.update();
+        });
+}
+
+    document.getElementById("attmonthSelect").addEventListener("change", loadAttendanceData);
+    document.getElementById("attyearSelect").addEventListener("change", loadAttendanceData);
+    document.getElementById("serviceSelect").addEventListener("change", loadAttendanceData);
+
+    window.addEventListener("load", loadAttendanceData);
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const yearSelect = document.getElementById('yearSelect');
+    const currentYear = new Date().getFullYear();
+
+    const churchSlug = "{{ g.current_church.slug }}";  // or church.slug if passed to template directly
+
+
+    // Populate the dropdown dynamically
+    for (let i = currentYear; i >= currentYear - 10; i--) {
+        let option = document.createElement('option');
+        option.value = i;
+        option.textContent = i;
+        yearSelect.appendChild(option);
+    }
+
+    // Load initial charts
+    loadMemberInflowChart(yearSelect.value);
+    loadGenderDistributionChart();
+    loadBirthdayDistributionChart();
+
+    // Event listener for year selection change
+    yearSelect.addEventListener('change', function () {
+        loadMemberInflowChart(this.value);
+    });
+});
+
+// Function to fetch and render the member inflow chart
+function loadMemberInflowChart(year) {
+const churchSlug = "{{ g.current_church.slug }}";  // or church.slug if passed to template directly
+
+    console.log(`Fetching data for year: ${year}`); // Debugging step
+
+    fetch(`/${churchSlug}/member-inflow-data?year=${year}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log("Received data:", data); // Debugging step
+
+            if (!data.labels || !data.data) {
+                throw new Error("Invalid data format received!");
+            }
+
+            const ctx = document.getElementById('inflowChart').getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (window.inflowChartInstance) {
+                window.inflowChartInstance.destroy();
+            }
+
+            // Create new chart instance
+            window.inflowChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: `New Members in ${year}`,
+                        data: data.data,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        })
+        .catch(error => console.error('Error fetching member inflow data:', error));
+}
+
+// Function to fetch and render the gender distribution chart
+function loadGenderDistributionChart() {
+const churchSlug = "{{ g.current_church.slug }}";  // or church.slug if passed to template directly
+
+    fetch(`/${churchSlug}/gender-distribution`)
+        .then(response => response.json())
+        .then(data => {
+            console.log("Gender Data:", data); // Debugging step
+
+            const ctx = document.getElementById('genderChart').getContext('2d');
+
+            if (window.genderChartInstance) {
+                window.genderChartInstance.destroy();
+            }
+
+            window.genderChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Male', 'Female', 'Other'],
+                    datasets: [{
+                        data: [data.male, data.female, data.other],
+                        backgroundColor: ['#36A2EB', '#FF6384', '#FFCE56']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 14 },
+                                padding: 20
+                            }
+                        }
+                    },
+                    layout: { padding: { top: 20, bottom: 40 } }
+                }
+            });
+        })
+        .catch(error => console.error('Error fetching gender data:', error));
+}
+
+// Function to fetch and render the birthday distribution chart
+function loadBirthdayDistributionChart() {
+    const churchSlug = "{{ g.current_church.slug }}";  // or church.slug if passed to template directly
+
+    fetch(`/${churchSlug}/birthday-distribution`)
+        .then(response => response.json())
+        .then(data => {
+            console.log("Birthday Data:", data); // Debugging step
+
+            const ctx = document.getElementById('birthdayChart').getContext('2d');
+
+            if (window.birthdayChartInstance) {
+                window.birthdayChartInstance.destroy();
+            }
+
+            window.birthdayChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Birthdays per Month',
+                        data: data.data,
+                        backgroundColor: 'rgba(255, 159, 64, 0.6)',
+                        borderColor: 'rgba(255, 159, 64, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        })
+        .catch(error => console.error('Error fetching birthday data:', error));
+}
+</script>
+<script src="{{ url_for('static', filename='assets/js/vendors.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/pages/chat-popup.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/icons/feather-icons/feather.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/template.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,300 @@
+{% extends 'layout.html' %}
+
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <div id="loader"></div>
+
+    {% include 'sidebar.html' %}
+    {% include 'flash.html' %}
+
+    <div class="content-wrapper">
+        <div class="container-full">
+            <div class="content-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <div class="me-auto">
+                        <h4 class="page-title bg-gradient-primary fw-bold text-white p-3 rounded-top shadow-sm">
+                            📦 Delivery Orders
+                        </h4>
+                        <nav class="mt-2">
+                            <ol class="breadcrumb bg-light p-2 rounded shadow-sm mb-0">
+                                <li class="breadcrumb-item">
+                                    <a href="{{ url_for('admin_bp.dashboard') }}" class="text-dark fw-bold">
+                                        <i class="mdi mdi-home-outline"></i> Home
+                                    </a>
+                                </li>
+                                <li class="breadcrumb-item active text-primary fw-bold" aria-current="page">
+                                    Orders
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
+                    <!-- Filters -->
+                    <form action="{{ url_for('admin_bp.orders') }}" method="get" class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
+                        <input type="text" name="ref" value="{{ ref_filter }}" class="form-control" placeholder="Ref...">
+                        <select name="status" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="in-progress" {% if status_filter == 'in-progress' %}selected{% endif %}>In-Progress</option>
+                            <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                        </select>
+                        <input type="date" name="date_from" value="{{ date_from }}" class="form-control">
+                        <input type="date" name="date_to" value="{{ date_to }}" class="form-control">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <section class="content">
+                <div class="row">
+                    {% for order in orders %}
+                    <div class="col-md-6 col-xl-4 mb-4">
+                        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                            <!-- Header -->
+                            <div class="bg-gradient-primary text-white p-4">
+                                <h5 class="fw-bold mb-1">Ref: {{ order.ref }}</h5>
+                                <small>Created {{ order.created_at.strftime('%d %B %Y %H:%M') }}</small>
+                            </div>
+
+                            <!-- Body -->
+                            <div class="card-body p-4">
+                                <p><i class="fas fa-user text-primary me-2"></i>
+                                    Customer: {{ order.customer.full_name if order.customer else 'N/A' }}
+                                </p>
+                                <p><i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                    From: {{ order.pickup_address }}
+                                </p>
+                                <p><i class="fas fa-location-arrow text-success me-2"></i>
+                                    To: {{ order.delivery_address }}
+                                </p>
+                                <p><i class="fas fa-money-bill text-success me-2"></i>
+                                    Cost: ₦{{ "%.2f"|format(order.delivery_cost or 0) }}
+                                </p>
+                                <p><i class="fas fa-truck text-warning me-2"></i>
+                                    Status: <span class="fw-bold">{{ order.status|capitalize }}</span>
+                                </p>
+                            </div>
+
+                            <!-- Footer -->
+<!--                            <div class="card-footer bg-light p-3 d-flex justify-content-between gap-2">-->
+<!--                                <button class="btn btn-sm btn-outline-secondary change-status-btn" data-id="{{ order.id }}">-->
+<!--                                    <i class="fas fa-sync-alt me-1"></i> Change Status-->
+<!--                                </button>-->
+<!--                                <button class="btn btn-sm btn-outline-info assign-driver-btn" data-id="{{ order.id }}">-->
+<!--                                    <i class="fas fa-user-plus me-1"></i> Assign Driver-->
+<!--                                </button>-->
+<!--                                <button class="btn btn-sm btn-outline-danger delete-order-btn" data-id="{{ order.id }}">-->
+<!--                                    <i class="fas fa-trash me-1"></i> Delete-->
+<!--                                </button>-->
+<!--                            </div>-->
+
+                            <div class="card-footer bg-light p-3 d-flex justify-content-between gap-2">
+                                <a href="{{ url_for('admin_bp.order_detail', order_id=order.id) }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                   <i class="fas fa-eye me-1"></i> View Details
+                                </a>
+                                <button class="btn btn-sm btn-outline-secondary change-status-btn"
+                                        data-id="{{ order.id }}">
+                                    <i class="fas fa-sync-alt me-1"></i> Change Status
+                                </button>
+                                <button class="btn btn-sm btn-outline-info assign-driver-btn"
+                                        data-id="{{ order.id }}">
+                                    <i class="fas fa-user-plus me-1"></i> Assign Driver
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger delete-order-btn"
+                                        data-id="{{ order.id }}">
+                                    <i class="fas fa-trash me-1"></i> Delete
+                                </button>
+                            </div>
+
+                            <!-- ================== Modals ================== -->
+                            <!-- Assign Driver Modal -->
+                            <div class="modal fade" id="assignDriverModal" tabindex="-1" aria-hidden="true">
+                              <div class="modal-dialog">
+                                <form id="assignDriverForm" class="modal-content">
+                                  <div class="modal-header">
+                                    <h5 class="modal-title">Assign Driver</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                  </div>
+                                  <div class="modal-body">
+                                    <input type="hidden" name="order_id" id="assign-driver-order-id">
+                                    <div class="mb-3">
+                                      <label for="driver_id" class="form-label">Select Driver</label>
+                                      <select name="driver_id" id="driver_id" class="form-select">
+                                        {% for driver in drivers %}
+                                        <option value="{{ driver.id }}">{{ driver.full_name }} ({{ driver.phone }})</option>
+                                        {% endfor %}
+                                      </select>
+                                    </div>
+                                  </div>
+                                  <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary">Assign</button>
+                                  </div>
+                                </form>
+                              </div>
+                            </div>
+
+                            <!-- Change Status Modal -->
+                            <div class="modal fade" id="changeStatusModal" tabindex="-1" aria-hidden="true">
+                              <div class="modal-dialog">
+                                <form id="changeStatusForm" class="modal-content">
+                                  <div class="modal-header">
+                                    <h5 class="modal-title">Change Order Status</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                  </div>
+                                  <div class="modal-body">
+                                    <input type="hidden" name="order_id" id="change-status-order-id">
+                                    <div class="mb-3">
+                                      <label for="new_status" class="form-label">Select Status</label>
+                                      <select name="new_status" id="new_status" class="form-select">
+                                        <option value="pending">Pending</option>
+                                        <option value="in-progress">In-Progress</option>
+                                        <option value="completed">Completed</option>
+                                        <option value="cancelled">Cancelled</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                  <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary">Update</button>
+                                  </div>
+                                </form>
+                              </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Orders pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if pagination.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="{{ url_for('admin_bp.orders', page=pagination.prev_num, ref=ref_filter, status=status_filter, date_from=date_from, date_to=date_to) }}">Previous</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                        {% endif %}
+
+                        {% for p in pagination.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                        {% if p %}
+                        {% if p == pagination.page %}
+                        <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                        {% else %}
+                        <li class="page-item"><a class="page-link"
+                                                 href="{{ url_for('admin_bp.orders', page=p, ref=ref_filter, status=status_filter, date_from=date_from, date_to=date_to) }}">{{ p }}</a></li>
+                        {% endif %}
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% endif %}
+                        {% endfor %}
+
+                        {% if pagination.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="{{ url_for('admin_bp.orders', page=pagination.next_num, ref=ref_filter, status=status_filter, date_from=date_from, date_to=date_to) }}">Next</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">Next</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+
+                {% if not orders %}
+                <div class="text-center py-5">
+                    <p class="text-muted">No orders found.</p>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Assign Driver
+    document.querySelectorAll('.assign-driver-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('assign-driver-order-id').value = btn.dataset.id;
+            new bootstrap.Modal(document.getElementById('assignDriverModal')).show();
+        });
+    });
+
+    // Change Status
+    document.querySelectorAll('.change-status-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('change-status-order-id').value = btn.dataset.id;
+            new bootstrap.Modal(document.getElementById('changeStatusModal')).show();
+        });
+    });
+
+    // Delete Order
+    document.querySelectorAll('.delete-order-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to delete this order?')) {
+                fetch(`/admin/orders/${btn.dataset.id}/delete`, {
+                    method: 'POST',
+                }).then(res => res.json()).then(data => {
+                    if (data.success) location.reload();
+                    else alert(data.error || 'Failed to delete.');
+                });
+            }
+        });
+    });
+
+    // Handle Assign Driver Form
+    document.getElementById('assignDriverForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        fetch('/admin/orders/assign-driver', {
+            method: 'POST',
+            body: formData
+        }).then(res => res.json()).then(data => {
+            if (data.success) location.reload();
+            else alert(data.error || 'Failed to assign driver.');
+        });
+    });
+
+    // Handle Change Status Form
+    document.getElementById('changeStatusForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        fetch('/admin/orders/change-status', {
+            method: 'POST',
+            body: formData
+        }).then(res => res.json()).then(data => {
+            if (data.success) location.reload();
+            else alert(data.error || 'Failed to update status.');
+        });
+    });
+});
+</script>
+
+{% endblock %}
+{% block script %}
+
+<!-- Vendor JS -->
+<script src="{{url_for('static', filename='assets/js/vendors.min.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/chat-popup.js')}}"></script>
+<script src="{{url_for('static', filename='assets/icons/feather-icons/feather.min.js')}}"></script>
+
+<script src="{{url_for('static', filename='assets/vendor_components/bootstrap-tagsinput/dist/bootstrap-tagsinput.js')}}"></script>
+<script src="{{url_for('static', filename='assets/vendor_components/chart.js-master/Chart.min.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="{{url_for('static', filename='assets/charts/echarts.min.js')}}"></script>
+
+<!-- Resources -->
+<script src="{{url_for('static', filename='assets/charts/index.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/xy.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/radar.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/themes/Animated.js')}}"></script>
+
+<!-- Chat-Bot Admin App -->
+<script src="{{url_for('static', filename='assets/js/template.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/overview.js')}}"></script>
+{% endblock %}

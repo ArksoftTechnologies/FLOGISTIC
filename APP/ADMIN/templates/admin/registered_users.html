@@ -1,0 +1,243 @@
+{% extends 'layout.html' %}
+{% include 'headers.html' %}
+{% block content %}
+<main id="main" class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert w3-{{ category }}">
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+        <p class="w3-{{category}}">{{ message }}</p>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+    <div class="pagetitle">
+        <h1>REGISTERED OFFICERS</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{url_for('admin_bp.dashboard')}}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{url_for('admin_bp.view_users')}}">OFFICERS</a></li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    <section class="section">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">REGISTERED OFFICERS</h5>
+
+                <!-- Default Tabs -->
+                <ul class="nav nav-tabs d-flex" id="myTabjustified" role="tablist">
+<!--                    <li class="nav-item flex-fill" role="presentation">-->
+<!--                        <button class="nav-link w-100 active  w3-text-green" id="#manager-tab" data-bs-toggle="tab"-->
+<!--                                data-bs-target="#manager-tab" type="button" role="tab" aria-controls="home"-->
+<!--                                aria-selected="true">MANAGERS-->
+<!--                        </button>-->
+<!--                    </li>-->
+                    <li class="nav-item flex-fill" role="presentation">
+                        <button class="nav-link w-100 w3-green" id="#reps-tab" data-bs-toggle="modal"
+                                data-bs-target="#createcustomer" type="button" role="tab" aria-controls="profile"
+                                aria-selected="false">Create Account
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content pt-2" id="myTabjustifiedContent">
+                    <div class="tab-pane fade show active" id="manager-tab" role="tabpanel"
+                         aria-labelledby="manager-tab">
+                        <!-- manager users -->
+<!--                        <div class="col-12">-->
+<!--                            <div class="card recent-sales overflow-auto">-->
+<!--                                <div class="w3-margin">-->
+<!--                                    <h3 class="w3-center w3-margin">Manage Managers Account</h3>-->
+<!--                                    <section class="section profile w3-text-green">-->
+<!--                                        <div class="w3-container">-->
+<!--                                            <input class="w3-input w3-border w3-padding" type="text"-->
+<!--                                                   placeholder="Search for name.." id="myInput"-->
+<!--                                                   onkeyup="myFunction()">-->
+<!--                                            <div class="w3-responsive">-->
+<!--                                                <table class="w3-table-all w3-margin-top" id="myTable">-->
+<!--                                                    <tr>-->
+<!--                                                        <th style="text-align: center;">NAME</th>-->
+<!--                                                        <th style="text-align: center;">USERNAME</th>-->
+<!--                                                        <th style="text-align: center;">ROLE</th>-->
+<!--                                                        <th style="text-align: center;">STATUS</th>-->
+<!--                                                        <th style="text-align: center;"></th>-->
+<!--                                                        <th style="text-align: center;"></th>-->
+<!--                                                        <th style="text-align: center;"></th>-->
+<!--                                                    </tr>-->
+<!--                                                    {% for us in users|reverse %}-->
+<!--                                                    {% if us.role == "MANAGER" %}-->
+<!--                                                    <tr class="w3-text-heriblue w3-center" style="text-align: center;">-->
+<!--                                                        <td style="text-align: center;">{{ us.name }}</td>-->
+<!--                                                        <td style="text-align: center;">{{ us.username }}</td>-->
+<!--                                                        <td style="text-align: center;">{{ us.role }}</td>-->
+<!--                                                      <td style="text-align: center;">{{ us.status }}</td>-->
+<!--                                                        <td><a href="{{ url_for('admin_bp.view_users', id=us.id, action='activate') }}"-->
+<!--                                                               class="w3-button w3-small w3-green w3-round w3-padding">ACTIVATE</a>-->
+<!--                                                        </td>-->
+<!--                                                      <td><a href="{{ url_for('admin_bp.view_users', id=us.id, action='block')  }}"-->
+<!--                                                               class="w3-button w3-small w3-orange w3-round w3-padding">BLOCK</a>-->
+<!--                                                        </td>-->
+<!--                                                      <td><a href="{{ url_for('admin_bp.view_users', id=us.id, action='delete') }}"-->
+<!--                                                               class="w3-button w3-small w3-red w3-round w3-padding">Delete</a>-->
+<!--                                                        </td>-->
+<!--                                                    </tr>-->
+<!--                                                    {% endif %}-->
+<!--                                                    {% endfor %}-->
+<!--                                                </table>-->
+<!--                                            </div>-->
+<!--                                        </div>-->
+<!--                                    </section>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+                    </div>
+
+
+    <div class="tab-pane fade show active" id="reps-tab" role="tabpanel" aria-labelledby="reps-tab">
+        <!-- sales rep users -->
+                        <div class="col-12">
+                            <div class="card recent-sales overflow-auto">
+                                <div class="w3-margin">
+                                    <h3 class="w3-margin w3-center">Manage Church officers Account</h3>
+                                    <section class="section profile w3-text-green">
+                                        <div class="w3-container">
+                                            <input class="w3-input w3-border w3-padding" type="text"
+                                                   placeholder="Search for name.." id="repsInput"
+                                                   onkeyup="repsFunction()">
+                                            <div class="w3-responsive">
+                                                <table class="w3-table-all w3-margin-top" id="repsTable">
+                                                    <tr>
+                                                        <th style="text-align: center;">NAME</th>
+                                                        <th style="text-align: center;">USERNAME</th>
+<!--                                                        <th style="text-align: center;">ROLE</th>-->
+                                                        <th style="text-align: center;">STATUS</th>
+                                                        <th style="text-align: center;"></th>
+                                                        <th style="text-align: center;"></th>
+                                                        <th style="text-align: center;"></th>
+                                                        <th style="text-align: center;"></th>
+                                                    </tr>
+                                                    {% for us in users|reverse %}
+                                                    {% if us.role == "SALES REP" %}
+                                                    <tr class="w3-text-heriblue w3-center" style="text-align: center;">
+                                                        <td style="text-align: center;">{{ us.name }}</td>
+                                                        <td style="text-align: center;">{{ us.username }}</td>
+<!--                                                        <td style="text-align: center;">{{ us.role }}</td>-->
+                                                        {% if us.status == "ACTIVE" %}
+                                                            <td style="text-align: center;" class="w3-small w3-text-green w3-round">{{ us.status }}</td>
+                                                        {% elif us.status == "BLOCKED" %}
+                                                            <td style="text-align: center;" class="w3-small w3-text-orange w3-round">{{ us.status }}</td>
+                                                        {% else %}
+                                                            <td style="text-align: center;" class="w3-small w3-text-red w3-round">{{ us.status }}</td>
+                                                        {% endif %}
+
+                                                        <td><a href="{{ url_for('admin_bp.view_users', id=us.id, action='activate') }}"
+                                                               class="w3-button w3-small w3-green w3-round w3-padding">ACTIVATE</a>
+                                                        </td>
+                                                      <td><a href="{{ url_for('admin_bp.view_users', id=us.id, action='block')  }}"
+                                                               class="w3-button w3-small w3-orange w3-round w3-padding">BLOCK</a>
+                                                        </td>
+                                                        <td><a href="{{ url_for('admin_bp.view_users', id=us.id, action='reset')  }}"
+                                                               class="w3-button w3-small w3-blue w3-round w3-padding">RESET PASSWORD</a>
+                                                        </td>
+                                                      <td><a href="{{ url_for('admin_bp.view_users', id=us.id, action='delete') }}"
+                                                               class="w3-button w3-small w3-red w3-round w3-padding">Delete</a>
+                                                        </td>
+                                                    </tr>
+                                                    {% endif %}
+                                                    {% endfor %}
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+                            </div>
+                        </div>
+    </div>
+    </div><!-- End Default Tabs -->
+
+    </div>
+    </div>
+    </section>
+
+
+    <div class="modal fade" id="createcustomer" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                      <h5 class="modal-title">Create Account</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+            <div class="w3-container w3-margin">
+                <form action="{{ url_for('admin_bp.create_user') }}" method="POST" class="w3-text-black">
+                    <!--                              <select name="role" class="w3-input w3-round w3-border" required>-->
+                    <!--                                  <option value="" disabled selected>SELECT ROLE</option>-->
+                    <!--&lt;!&ndash;                                  <option value="MANAGER">MANAGER</option>&ndash;&gt;-->
+                    <!--                                  <option value="SALES REP">SALES REP</option>-->
+                    <!--                              </select><br />-->
+                    <input class="w3-input w3-round  w3-text-green w3-border" type="text" name="username"
+                           placeholder="Username" required><br>
+                    <input class="w3-input w3-round  w3-text-green w3-border" type="text" name="name"
+                           placeholder="Name" required><br>
+                    <input class="w3-input w3-round  w3-text-green w3-border" type="tel" name="mobile"
+                           placeholder="Mobile"
+                           required><br>
+                    <input class="w3-input w3-round  w3-text-green w3-border" type="email" name="email"
+                           placeholder="Email" required><br>
+                    <input class="w3-input w3-round  w3-text-green w3-border" type="password" name="password"
+                           placeholder="Password" required><br>
+
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                      <button type="submit" class="btn btn-success">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div><!-- End create customer Modal-->
+
+</main><!-- End #main -->
+                                       <script>
+function myFunction() {
+  var input, filter, table, tr, td, i;
+  input = document.getElementById("myInput");
+  filter = input.value.toUpperCase();
+  table = document.getElementById("myTable");
+  tr = table.getElementsByTagName("tr");
+  for (i = 0; i < tr.length; i++) {
+    td = tr[i].getElementsByTagName("td")[0];
+    if (td) {
+      txtValue = td.textContent || td.innerText;
+      if (txtValue.toUpperCase().indexOf(filter) > -1) {
+        tr[i].style.display = "";
+      } else {
+        tr[i].style.display = "none";
+      }
+    }
+  }
+}
+
+function repsFunction() {
+  var input, filter, table, tr, td, i;
+  input = document.getElementById("repsInput");
+  filter = input.value.toUpperCase();
+  table = document.getElementById("repsTable");
+  tr = table.getElementsByTagName("tr");
+  for (i = 0; i < tr.length; i++) {
+    td = tr[i].getElementsByTagName("td")[0];
+    if (td) {
+      txtValue = td.textContent || td.innerText;
+      if (txtValue.toUpperCase().indexOf(filter) > -1) {
+        tr[i].style.display = "";
+      } else {
+        tr[i].style.display = "none";
+      }
+    }
+  }
+}
+
+
+                                        </script>
+{% endblock %}

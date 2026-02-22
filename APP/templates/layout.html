@@ -1,0 +1,51 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <link rel="icon" href="{{url_for('static', filename='assets/images/jp.png')}}">
+	<link rel="stylesheet" href="https://cdn.materialdesignicons.com/4.0/css/materialdesignicons.min.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+	<link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+<!--	<link rel="stylesheet" href="https://semantic-ui.com/semantic/3.2.0/semantic.min.css">-->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+
+
+
+    <title>{{title}}</title>
+    
+	<!-- Vendors Style-->
+	<link rel="stylesheet" href="{{url_for('static', filename='assets/css/vendors_css.css')}}">
+	  
+	<!-- Style-->
+	<link rel="stylesheet" href="{{url_for('static', filename='assets/css/vendors_css.css')}}">
+	<link rel="stylesheet" href="{{url_for('static', filename='assets/css/style.css')}}">
+	<link rel="stylesheet" href="{{url_for('static', filename='assets/css/skin_color.css')}}">
+<!--	<link rel="stylesheet" href="{{url_for('static', filename='assets/css/color_theme.css')}}">-->
+<!--	<link rel="stylesheet" href="{{url_for('static', filename='assets/css/custom.css')}}">-->
+	<style>
+		{% block style %}
+
+	{% endblock %}
+	</style>
+
+     
+  </head>
+
+<body class="hold-transition light-skin theme-primary fixed {% block body_style %}custom-style{% endblock %}" style="{% block inline_body_style %}{% endblock %}">
+	
+{% block content %}
+{% endblock %}
+	
+
+
+
+{% block script %}	{% endblock %}
+</body>
+
+</html>

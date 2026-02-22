@@ -1,0 +1,369 @@
+{% extends 'layout.html' %}
+
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+{% block content %}
+<div class="wrapper">
+    <div id="loader"></div>
+
+    {% include 'sidebar.html' %}
+    {% include 'flash.html' %}
+
+    <div class="content-wrapper" style="min-height: 566px;">
+        <div class="container-full">
+            <!-- Content Header (Page header) -->
+            <div class="content-header">
+                <div class="d-flex align-items-center">
+                    <div class="me-auto">
+                        <h4 class="page-title">{{ profile.firstname.capitalize() }} {{ profile.lastname.capitalize()}}'s Profile</h4>
+                        <div class="d-inline-block align-items-center">
+                            <nav>
+                                <ol class="breadcrumb">
+                                    <li class="breadcrumb-item"><a href="{{url_for('admin_bp.dashboard', church_slug=church.slug)}}"><i
+                                            class="mdi mdi-home-outline"></i></a></li>
+                                    <li class="breadcrumb-item pfound" aria-current="page">User Profile
+                                    </li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <section class="content">
+
+                <div class="row">
+                    <div class="col-12 col-lg-7 col-xl-8">
+                        <div class="box box-widget widget-user p-4">
+                        <form action="{{ url_for('admin_bp.new_convert_profile', church_slug=church.slug) }}" method="post">
+                            <input type="hidden" name="id" value="{{ profile.id }}">
+                            <input type="hidden" name="church_id" value="{{ church.id }}">
+                                <input type="hidden" name="phonebook_id" value="{{ phonebook_id }}">
+    <h4>Update New Convert Details</h4>
+    <div class="row">
+        <div class="col-12">
+            <div class="form-group">
+                <label for="firstname">First Name <span class="text-danger">*</span></label>
+                <input class="form-control" type="text" id="firstname" name="firstname"
+                       value="{{ profile.firstname }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="lastname">Last Name <span class="text-danger">*</span></label>
+                <input class="form-control" type="text" id="lastname" name="lastname"
+                       value="{{ profile.lastname }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="dob">Date of Birth <span class="text-danger">*</span></label>
+                <input class="form-control" type="date" id="dob" name="dob"
+                       value="{{ profile.dob }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone No <span class="text-danger">*</span></label>
+                <input class="form-control" type="tel" id="phone" name="phone"
+                       value="{{ profile.phone }}" pattern="[0-9]{11}" required>
+            </div>
+
+            <div class="form-group">
+                                            <label for="email">Email</label>
+                                            <input class="form-control" type="email" id="email" name="email"
+                                                   value="{{ profile.email }}">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="postcode">Post Code <span class="text-danger">*</span></label>
+                                            <input class="form-control" type="text" id="postcode" name="postcode"
+                                                   value="{{ profile.postcode }}" required>
+                                        </div>
+
+                                        <!-- Container that JS will replace with loading/select -->
+                                        <div class="form-group" id="address-container">
+                                            <label for="address">Address <span class="text-danger">*</span></label>
+                                            <input class="form-control" type="text" id="address-line1" name="address"
+                                                   value="{{ profile.address }}" placeholder="Street Address Line 1" required>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="city">City <span class="text-danger">*</span></label>
+                                            <input class="form-control" type="text" id="city" name="city"
+                                                   value="{{ profile.city }}" required>
+                                        </div>
+
+            <div class="form-group">
+                <label for="prayer">Prayer Points</label>
+                <textarea class="form-control" id="prayer" name="prayer"
+                          rows="5">{{ profile.prayer }}</textarea>
+            </div>
+
+<!--            <div class="form-group">-->
+<!--                <label>Do You Have Any Children? <span class="text-danger">*</span></label>-->
+<!--                <div class="form-check">-->
+<!--                    <input class="form-check-input" type="radio" name="any_children"-->
+<!--                           id="children-yes" value="yes" {% if profile.any_children == 'yes' %}checked{% endif %} required>-->
+<!--                    <label class="form-check-label" for="children-yes">Yes</label>-->
+<!--                </div>-->
+<!--                <div class="form-check">-->
+<!--                    <input class="form-check-input" type="radio" name="any_children"-->
+<!--                           id="children-no" value="no" {% if profile.any_children == 'no' %}checked{% endif %} required>-->
+<!--                    <label class="form-check-label" for="children-no">No</label>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            <div class="form-group">-->
+<!--                <label for="name_of_children">If Yes, State Name and DOB</label>-->
+<!--                <input class="form-control" type="text" id="name_of_children" name="name_of_children"-->
+<!--                       value="{{ profile.name_of_children }}">-->
+<!--            </div>-->
+
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12 text-center">
+            <button type="submit" class="btn btn-info mt-3">Update</button>
+        </div>
+    </div>
+</form>
+                        </div>
+                    </div>
+                    <!-- /.col -->
+
+                    <div class="col-12 col-lg-5 col-xl-4">
+                        <div class="box box-widget widget-user">
+                            <!-- Add the bg color to the header using any of the bg-* classes -->
+                            <div class="widget-user-header bg-img bbsr-0 bber-0"
+                                 style="background-image: url({{url_for('static', filename='assets/images/user-info.jpg')}})"
+                                 data-overlay="5">
+<!--                                <h3 class="widget-user-username text-white">{{ profile.firstname }} {{ profile.surname}}</h3>-->
+                                <h6 class="widget-user-desc text-white">{{ profile.username }}</h6>
+                            </div>
+                            <div class="widget-user-image">
+                                <img class="rounded-circle"
+                                     src="{{url_for('static', filename='assets/images/avatar.webp')}}"
+                                     alt="User Avatar">
+                            </div>
+                            <div class="box-footer">
+                                <div class="row">
+                                    <h5 class="description-header flex items-center justify-center gap-2">
+                                        <i class="fas fa-user text-gray-600"></i> {{ profile.firstname }} {{ profile.lastname}}
+                                    </h5>
+                                    <h5 class="description-header flex items-center justify-center gap-2">
+                                        <i class="fas fa-envelope text-gray-600"></i> {{ profile.email }}
+                                    </h5>
+                                    <h5 class="description-header flex items-center justify-center gap-2">
+                                        <i class="fas fa-phone text-gray-600"></i> {{ profile.phone }}
+                                    </h5>
+                                </div>
+                                <!-- /.row -->
+                            </div>
+                        </div>
+                        {% if profile.is_admin %}
+                        <div class="box shadow-sm rounded">
+    <div class="box-header no-border bg-primary text-white p-3 rounded-top">
+        <h4 class="box-title" id="moderators">
+            <i class="fas fa-users-cog me-2"></i> Admin's List
+        </h4>
+    </div>
+    <div class="box-body p-3" style="max-height: 350px; overflow-y: auto;">
+        <div class="media-list">
+            {% if moderators %}
+            {% for moderator in moderators %}
+            <div class="media d-flex align-items-center p-3 mb-2 bg-light rounded shadow-sm">
+                <div class="media-body">
+                    <h6 class="fw-bold mb-0"><i class="fas fa-user me-2"></i>{{ moderator.name }}</h6>
+                    <small class="text-muted"><i class="fas fa-user-tag me-2"></i>Username: {{ moderator.username }}</small>
+                </div>
+                <div class="ms-auto">
+                    <button class="btn btn-sm btn-outline-warning me-1"
+                            onclick="resetPassword('{{ moderator.username }}')">
+                        <i class="fas fa-key"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger"
+                            onclick="deleteAccount('{{ moderator.id }}')">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="p-4 text-center text-muted">No moderators available</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+                        {% endif %}
+
+                    </div>
+
+
+                </div>
+                <!-- /.row -->
+
+            </section>
+        </div>
+    </div>
+
+    <!-- Postcode API Lookup -->
+    <script>
+const postcodeInput = document.getElementById("postcode");
+const addressContainer = document.getElementById("address-container");
+const cityInput = document.getElementById("city");
+
+const originalAddressHTML = addressContainer.innerHTML;
+const originalCityValue = cityInput.value;
+
+let fullAddressData = []; // store full address objects
+
+function showLoadingAddress() {
+    addressContainer.innerHTML = `
+        <label for="address-loading" class="">Address <span class="text-danger">*</span></label>
+        <div class="col-sm-12">
+            <input class="form-control" type="text" id="address-loading"
+                   name="address" placeholder="Loading addresses..." disabled>
+        </div>
+    `;
+}
+
+function showTextInput() {
+    addressContainer.innerHTML = originalAddressHTML;
+    cityInput.value = originalCityValue;
+}
+
+function showAddressSelect(addresses) {
+    const selectHtml = `
+        <label for="address-select" class="">Address <span class="text-danger">*</span></label>
+        <div class="col-sm-12">
+            <select class="form-control" id="address-select" name="address" required>
+                <option value="">Select an address</option>
+                ${addresses.map((addr, i) => `<option value="${addr.display}">${addr.display}</option>`).join("")}
+            </select>
+        </div>
+    `;
+    addressContainer.innerHTML = selectHtml;
+
+    const select = document.getElementById("address-select");
+    select.addEventListener("change", function () {
+        const selectedDisplay = this.value;
+        const selected = fullAddressData.find(addr => addr.display === selectedDisplay);
+        if (selected) {
+            cityInput.value = selected.post_town || "";
+        } else {
+            cityInput.value = "";
+        }
+    });
+}
+
+let timeout = null;
+postcodeInput.addEventListener("input", function () {
+    const postcode = this.value.trim();
+    if (!postcode) {
+        showTextInput();
+        return;
+    }
+
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+        showLoadingAddress();
+
+        fetch(`/get-addresses?postcode=${encodeURIComponent(postcode)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (!data.addresses || data.addresses.length === 0) {
+                    showTextInput();
+                    return;
+                }
+
+                fullAddressData = data.addresses.map(addr => ({
+                    ...addr,
+                    display: [addr.organisation_name, addr.department_name, addr.line_1, addr.line_2, addr.post_town, addr.postcode]
+                        .filter(Boolean).join(", ")
+                }));
+
+                showAddressSelect(fullAddressData);
+            })
+            .catch(err => {
+                console.error("Fetch error:", err);
+                showTextInput();
+            });
+    }, 500);
+});
+</script>
+
+    <script>
+    function validatePassword() {
+        let newPassword = document.getElementById("new_password").value;
+        let confirmPassword = document.getElementById("confirm_password").value;
+        let errorText = document.getElementById("password_error");
+
+        if (newPassword !== confirmPassword) {
+            errorText.style.display = "block";
+            return false; // Prevent form submission
+        } else {
+            errorText.style.display = "none";
+            return true; // Allow form submission
+        }
+    }
+
+
+
+
+
+    </script>
+    {% endblock %}
+    {% block script %}
+
+    <!-- Vendor JS -->
+    <script src="{{url_for('static', filename='assets/js/vendors.min.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/js/pages/chat-popup.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/icons/feather-icons/feather.min.js')}}"></script>
+
+    <script src="{{url_for('static', filename='assets/vendor_components/bootstrap-tagsinput/dist/bootstrap-tagsinput.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/vendor_components/chart.js-master/Chart.min.js')}}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="{{url_for('static', filename='assets/charts/echarts.min.js')}}"></script>
+
+    <!-- Resources -->
+    <script src="{{url_for('static', filename='assets/charts/index.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/charts/xy.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/charts/radar.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/charts/themes/Animated.js')}}"></script>
+
+    <!-- Chat-Bot Admin App -->
+    <script src="{{url_for('static', filename='assets/js/template.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/js/pages/overview.js')}}"></script>
+
+    <script>
+    function resetPassword(username) {
+        if (confirm("Are you sure you want to reset the password for " + username + "?")) {
+            fetch("{{ url_for('admin_bp.reset_password', church_slug=church.slug) }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: username })
+            })
+            .then(response => response.json())
+            .then(data => alert(data.message))
+            .catch(error => console.error("Error:", error));
+        }
+    }
+
+    function deleteAccount(userId) {
+        if (confirm("Are you sure you want to delete this account?")) {
+            fetch("{{ url_for('admin_bp.delete_account', church_slug=church.slug) }}", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: userId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                location.reload();
+            })
+            .catch(error => console.error("Error:", error));
+        }
+    }
+</script>
+    {% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+
+

@@ -1,0 +1,158 @@
+{% extends 'layout.html' %}
+
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <div id="loader"></div>
+
+    {% include 'sidebar.html' %}
+    {% include 'flash.html' %}
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+        <div class="container-full">
+
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="d-flex align-items-center">
+                    <div class="me-auto">
+                        <h4 class="page-title fw-bold">📢 Campaigns</h4>
+                        <nav>
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item">
+                                    <a href="{{url_for('admin_bp.dashboard', church_slug=church.slug)}}">
+                                        <i class="mdi mdi-home-outline"></i>
+                                    </a>
+                                </li>
+                                <li class="breadcrumb-item pfound" aria-current="page">Campaigns</li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main content -->
+            <section class="content">
+                <div class="col-12 col-md-12 col-xl-12 mb-4">
+
+                    <div class="box shadow-lg border rounded">
+                        <!-- Stunning Header -->
+                        <div class="box-header d-flex justify-content-between align-items-center text-white p-4 rounded-top"
+                             style="background: linear-gradient(135deg, #6a0dad, #d53369);">
+                            <h4 class="box-title mb-0 fw-bold">
+                                <i class="fas fa-bullhorn fs-24"></i> Campaigns
+                            </h4>
+                        </div>
+
+                        <!-- Campaigns List -->
+                        <div class="box-body p-4 bg-light">
+                            {% if results %}
+                                {% for campaign in results %}
+                                    <div class="d-flex align-items-center mb-3 p-3 border rounded bg-white shadow-sm hover-shadow transition flex-wrap">
+
+                                        <!-- Icon Box -->
+                                        <div class="me-3 p-3 rounded-circle text-center bg-primary text-white shadow">
+                                            <i class="fas fa-bullhorn fs-24"></i>
+                                        </div>
+
+                                        <!-- Campaign Details -->
+                                        <div class="d-flex flex-column flex-grow-1">
+                                            <p class="text-dark fw-bold fs-16 mb-1">
+                                                {{ campaign.name.replace("_", " ").upper() }}
+                                            </p>
+                                        </div>
+
+                                        <!-- Status Badge & Action Buttons -->
+                                        <div class="d-flex align-items-center flex-wrap">
+                                            <span class="badge me-2 px-3 py-2 rounded-pill shadow-sm
+                                                {% if campaign.status == 1 %} bg-success
+                                                {% elif campaign.status == 2 %} bg-warning
+                                                {% elif campaign.status == 3 %} bg-danger
+                                                {% elif campaign.status == 4 %} bg-secondary
+                                                {% else %} bg-dark {% endif %}">
+                                                {% if campaign.status == 1 %} Start
+                                                {% elif campaign.status == 2 %} Pause
+                                                {% elif campaign.status == 3 %} Abort
+                                                {% elif campaign.status == 4 %} End
+                                                {% else %} Unknown {% endif %}
+                                            </span>
+
+                                            <a href="{{ url_for('admin_bp.toggle_campaign', url=campaign.url, status=1, church_slug=church.slug) }}"
+                                               class="btn btn-success btn-sm me-2 shadow-sm">
+                                                <i class="fas fa-play"></i> Start
+                                            </a>
+
+                                            <a href="{{ url_for('admin_bp.toggle_campaign', url=campaign.url, status=4, church_slug=church.slug) }}"
+                                               class="btn btn-danger btn-sm shadow-sm">
+                                                <i class="fas fa-stop"></i> Stop
+                                            </a>
+                                        </div>
+
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted text-center">No campaigns available.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<!-- Vendor JS -->
+<script src="{{url_for('static', filename='assets/js/vendors.min.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/chat-popup.js')}}"></script>
+<script src="{{url_for('static', filename='assets/icons/feather-icons/feather.min.js')}}"></script>
+
+<!-- Charts & Data Visualizations -->
+<script src="{{url_for('static', filename='assets/vendor_components/chart.js-master/Chart.min.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="{{url_for('static', filename='assets/charts/echarts.min.js')}}"></script>
+
+<!-- Custom Scripts -->
+<script src="{{url_for('static', filename='assets/js/template.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/overview.js')}}"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var chartDom = document.getElementById('analytics-chart');
+    var myChart = echarts.init(chartDom);
+
+    var option = {
+        title: { text: 'Analytics' },
+        tooltip: {},
+        legend: { data: ['Active', 'Completed'] },
+        xAxis: { data: ['Metric'] },
+        yAxis: {},
+        series: [
+            { name: 'Active', type: 'bar', data: [0] },
+            { name: 'Completed', type: 'bar', data: [0] }
+        ]
+    };
+
+    myChart.setOption(option);
+
+    function fetchData() {
+        fetch('/get-analytics-data')
+            .then(response => response.json())
+            .then(data => {
+                myChart.setOption({
+                    series: [
+                        { name: 'Active', data: [data.active] },
+                        { name: 'Completed', data: [data.completed] }
+                    ]
+                });
+            })
+            .catch(error => console.error('Error fetching data:', error));
+    }
+
+    fetchData();
+});
+</script>
+{% endblock %}

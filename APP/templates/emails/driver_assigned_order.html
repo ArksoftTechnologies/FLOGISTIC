@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Order Assignment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4e54c8, #8f94fb);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .header p {
+            margin: 5px 0 0;
+            opacity: 0.85;
+            font-size: 14px;
+        }
+
+        .body {
+            padding: 30px 40px;
+        }
+
+        .greeting {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .order-card {
+            background: #f8f9fa;
+            border-left: 4px solid #4e54c8;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .order-card h3 {
+            margin: 0 0 12px;
+            color: #4e54c8;
+            font-size: 16px;
+        }
+
+        .order-card p {
+            margin: 6px 0;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .order-card strong {
+            color: #333;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #4e54c8;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            gap: 20px;
+            margin-top: 12px;
+        }
+
+        .info-box {
+            flex: 1;
+            background: #e8f4fd;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+        }
+
+        .info-box .label {
+            color: #888;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .info-box .value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .cta {
+            text-align: center;
+            margin: 24px 0;
+        }
+
+        .cta-note {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .footer {
+            background: #f0f0f0;
+            padding: 20px 40px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .footer a {
+            color: #4e54c8;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚚 {{ APP_name }}</h1>
+            <p>New Delivery Order Assigned to You</p>
+        </div>
+        <div class="body">
+            <p class="greeting">Hello, <strong>{{ driver.full_name }}</strong>!</p>
+            <p style="color:#555; font-size:14px;">You have been assigned a new delivery order. Please review the
+                details below and begin the pickup as soon as possible.</p>
+
+            <div class="order-card">
+                <span class="badge">Order Ref: {{ order.ref }}</span>
+                <h3>📦 Order Details</h3>
+                <p><strong>Package:</strong> {{ order.package_content }}</p>
+                <p><strong>Description:</strong> {{ order.package_description or 'N/A' }}</p>
+                <p><strong>Weight:</strong> {{ order.package_weight }} kg</p>
+
+                <div class="info-row">
+                    <div class="info-box">
+                        <div class="label">Pickup Address</div>
+                        <div class="value">{{ order.pickup_address }}</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="label">Delivery Address</div>
+                        <div class="value">{{ order.delivery_address }}</div>
+                    </div>
+                </div>
+
+                <div class="info-row" style="margin-top:10px;">
+                    <div class="info-box">
+                        <div class="label">Receiver</div>
+                        <div class="value">{{ order.receiver_name }}</div>
+                        <div class="value">📞 {{ order.receiver_phone }}</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="label">Status</div>
+                        <div class="value" style="color:#4e54c8;">{{ order.status|capitalize }}</div>
+                        {% if order.scheduled_time %}
+                        <div class="label" style="margin-top:6px;">Scheduled Time</div>
+                        <div class="value">{{ order.scheduled_time.strftime('%d %B %Y %H:%M') }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <p class="cta-note">Please log in to the driver app to accept and process this order promptly. If you have
+                any questions, contact our support team.</p>
+        </div>
+        <div class="footer">
+            <p>This is an automated message from <strong>{{ APP_name }}</strong>.<br>Please do not reply to this email.
+            </p>
+        </div>
+    </div>
+</body>
+
+</html>

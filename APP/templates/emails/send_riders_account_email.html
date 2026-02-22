@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Welcome to {{ info.title }}</title>
+<style>
+    body { font-family: Arial, sans-serif; background-color: #f5f6f8; margin: 0; padding: 0; color: #333; }
+    .container {
+        max-width: 650px;
+        margin: 40px auto;
+        background: #ffffff;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+        border: 1px solid #e9ecef;
+    }
+    .header {
+        background: linear-gradient(135deg, #007bff, #6610f2); /* Change to your brand gradient */
+        color: white;
+        text-align: center;
+        padding: 35px 25px;
+    }
+    .header img {
+        max-height: 60px;
+        margin-bottom: 15px;
+    }
+    .header h2 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+    }
+    .header p {
+        margin: 8px 0 0;
+        font-size: 15px;
+        opacity: 0.9;
+    }
+    .content {
+        padding: 30px 25px;
+        line-height: 1.7;
+    }
+    .details {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 25px 0;
+        border-left: 4px solid #007bff;
+    }
+    .details p {
+        margin: 6px 0;
+        font-size: 15px;
+    }
+    .btn {
+        display: inline-block;
+        background: linear-gradient(135deg, #007bff, #6610f2);
+        color: white;
+        padding: 12px 28px;
+        border-radius: 6px;
+        font-weight: bold;
+        text-decoration: none;
+        font-size: 15px;
+        margin-top: 15px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .btn:hover {
+        background: linear-gradient(135deg, #0056b3, #520dc2);
+    }
+    .footer {
+        background: #f1f3f5;
+        text-align: center;
+        font-size: 14px;
+        color: #6c757d;
+        padding: 18px 20px;
+        border-top: 1px solid #dee2e6;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <!-- HEADER -->
+    <div class="header">
+        <img src="{{ info.logo_url }}" alt="{{ info.title }} Logo">
+        <h2>Welcome to {{ info.title }}</h2>
+        <p>We’re excited to have you with us!</p>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+        <p>Hello <strong>{{ info.name }}</strong>,</p>
+        <p>We’re thrilled to welcome you to the <strong>{{ info.title }}</strong> team! You have been successfully registered as a rider. Below are your secure login details for the Rider App:</p>
+
+        <!-- DETAILS -->
+        <div class="details">
+            <p><strong>Email:</strong> {{ info.email }}</p>
+            <p><strong>Phone:</strong> {{ info.phone }}</p>
+            <p><strong>Password:</strong> {{ info.password }}</p>
+        </div>
+
+        <p>Use the above details to log in and start receiving deliveries. Please change your password upon first login for your security.</p>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        &copy; {{ info.title }}. All rights reserved.<br>
+        This is an automated message. Please do not reply.
+    </div>
+</div>
+</body>
+</html>

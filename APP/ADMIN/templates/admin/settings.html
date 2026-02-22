@@ -1,0 +1,235 @@
+{% extends 'layout.html' %}
+
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <div id="loader"></div>
+
+    {% include 'sidebar.html' %}
+    {% include 'flash.html' %}
+
+    <div class="content-wrapper">
+        <div class="container-full">
+
+            <!-- Header -->
+            <div class="content-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <div class="me-auto">
+                        <h4 class="page-title bg-gradient-primary fw-bold text-white p-3 rounded-top shadow-sm">
+                            🚚 Vehicle Type Settings
+                        </h4>
+                        <nav class="mt-2">
+                            <ol class="breadcrumb bg-light p-2 rounded shadow-sm mb-0">
+                                <li class="breadcrumb-item">
+                                    <a href="{{ url_for('admin_bp.dashboard') }}" class="text-dark fw-bold">
+                                        <i class="mdi mdi-home-outline"></i> Home
+                                    </a>
+                                </li>
+                                <li class="breadcrumb-item active text-primary fw-bold" aria-current="page">
+                                    Vehicle Types
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
+                    <!-- Add Button -->
+                    <div class="mt-3 mt-md-0">
+                        <button class="btn btn-primary fw-bold rounded-pill shadow-sm" data-bs-toggle="modal"
+                                data-bs-target="#addVehicleModal">
+                            <i class="fas fa-plus-circle me-1"></i> Add Vehicle Type
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Cards -->
+            <section class="content">
+                <div class="row">
+                    {% for vehicle in vehicle_types %}
+                    <div class="col-md-6 col-xl-4 mb-4">
+                        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                            <div class="bg-gradient-primary text-white p-4">
+                                <h5 class="fw-bold mb-1">{{ vehicle.name }}</h5>
+                                <small>Created {{ vehicle.created_at.strftime('%d %B %Y') }}</small>
+                            </div>
+                            <div class="card-body p-4">
+                                <p class="mb-2">
+                                    <i class="fas fa-money-bill-wave text-primary me-2"></i>
+                                    <strong>Price per km:</strong> {{ vehicle.price_per_distance }} (₦)
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-money-bill-wave text-success me-2"></i>
+                                    <strong>Base Price:</strong> {{ vehicle.base_fare }} (₦)
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-ruler-combined text-info me-2"></i>
+                                    <strong>Distance multiplier:</strong> {{ vehicle.distance_multiplier }}x
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-check-circle text-{{ 'success' if vehicle.status else 'danger' }} me-2"></i>
+                                    <strong>Status:</strong> {{ 'Available' if vehicle.status else 'Not Available' }}
+                                </p>
+                            </div>
+                            <div class="card-footer bg-light p-3 d-flex justify-content-between">
+                                <button class="btn btn-sm btn-outline-primary rounded-pill edit-vehicle-btn"
+                                        data-id="{{ vehicle.id }}"
+                                        data-name="{{ vehicle.name }}"
+                                        data-price="{{ vehicle.price_per_distance }}"
+                                        data-bprice="{{ vehicle.base_fare }}"
+                                        data-multiplier="{{ vehicle.distance_multiplier }}"
+                                        data-status="{{ '1' if vehicle.status else '0' }}"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editVehicleModal">
+                                    <i class="fas fa-edit me-1"></i> Edit
+                                </button>
+                                <form action="{{ url_for('admin_bp.delete_vehicle_type', vehicle_id=vehicle.id) }}"
+                                      method="post"
+                                      onsubmit="return confirm('Are you sure you want to delete this vehicle type?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                        <i class="fas fa-trash-alt me-1"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<!-- Add Vehicle Modal -->
+<div class="modal fade" id="addVehicleModal" tabindex="-1" aria-labelledby="addVehicleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('admin_bp.add_vehicle_type') }}">
+            <div class="modal-content">
+                <div class="modal-header bg-gradient-primary text-white">
+                    <h5 class="modal-title" id="addVehicleModalLabel">Add New Vehicle Type</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Vehicle Name</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Price per KM</label>
+                        <input type="number" class="form-control" name="price_per_km" min="0" step="any" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Base Price</label>
+                        <input type="number" class="form-control" name="base_fare" min="0" step="any" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Distance Multiplier</label>
+                        <input type="number" class="form-control" name="distance_multiplier" step="0.1" value="1.2"
+                               required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" name="is_available">
+                            <option value="1">Available</option>
+                            <option value="0">Not Available</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Vehicle</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Vehicle Modal -->
+<div class="modal fade" id="editVehicleModal" tabindex="-1" aria-labelledby="editVehicleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('admin_bp.edit_vehicle_type') }}">
+            <input type="hidden" name="id" id="edit-vehicle-id">
+            <div class="modal-content">
+                <div class="modal-header bg-gradient-primary text-white">
+                    <h5 class="modal-title" id="editVehicleModalLabel">Edit Vehicle Type</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Vehicle Name</label>
+                        <input type="text" class="form-control" name="name" id="edit-vehicle-name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Price per KM</label>
+                        <input type="number" class="form-control" name="price_per_km" id="edit-vehicle-price" min="0"
+                               step="any" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Base Price</label>
+                        <input type="number" class="form-control" name="base_fare" id="edit-vehicle-bprice" min="0"
+                               step="any" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Distance Multiplier</label>
+                        <input type="number" class="form-control" name="distance_multiplier"
+                               id="edit-vehicle-multiplier" step="0.1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" name="is_available" id="edit-vehicle-status">
+                            <option value="1">Available</option>
+                            <option value="0">Not Available</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const editButtons = document.querySelectorAll(".edit-vehicle-btn");
+
+    editButtons.forEach(button => {
+        button.addEventListener("click", function () {
+            document.getElementById("edit-vehicle-id").value = this.dataset.id;
+            document.getElementById("edit-vehicle-name").value = this.dataset.name;
+            document.getElementById("edit-vehicle-price").value = this.dataset.price;
+            document.getElementById("edit-vehicle-bprice").value = this.dataset.bprice;
+            document.getElementById("edit-vehicle-multiplier").value = this.dataset.multiplier;
+            document.getElementById("edit-vehicle-status").value = this.dataset.status;
+        });
+    });
+});
+
+</script>
+{% endblock %}
+{% block script %}
+
+<!-- Vendor JS -->
+<script src="{{url_for('static', filename='assets/js/vendors.min.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/chat-popup.js')}}"></script>
+<script src="{{url_for('static', filename='assets/icons/feather-icons/feather.min.js')}}"></script>
+
+<script src="{{url_for('static', filename='assets/vendor_components/bootstrap-tagsinput/dist/bootstrap-tagsinput.js')}}"></script>
+<script src="{{url_for('static', filename='assets/vendor_components/chart.js-master/Chart.min.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="{{url_for('static', filename='assets/charts/echarts.min.js')}}"></script>
+
+<!-- Resources -->
+<script src="{{url_for('static', filename='assets/charts/index.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/xy.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/radar.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/themes/Animated.js')}}"></script>
+
+<!-- Chat-Bot Admin App -->
+<script src="{{url_for('static', filename='assets/js/template.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/overview.js')}}"></script>
+{% endblock %}

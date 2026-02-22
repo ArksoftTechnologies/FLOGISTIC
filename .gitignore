@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# Flask / SQLite
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Environment variables
+.env
+*.env
+settings_local.py
+
+# Migrations (keep folder structure, ignore compiled)
+migrations/__pycache__/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Postman (optional — remove line below to track it)
+# *.postman_collection.json

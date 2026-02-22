@@ -1,0 +1,179 @@
+{% extends 'layout.html' %}
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <div id="loader"></div>
+    {% include 'sidebar.html' %}
+    {% include 'flash.html' %}
+
+    <div class="content-wrapper">
+        <div class="container-full">
+            <div class="content-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <div class="me-auto">
+                        <h4 class="page-title bg-gradient-primary fw-bold text-white p-3 rounded-top shadow-sm">
+                            🙍 My Profile
+                        </h4>
+                        <nav class="mt-2">
+                            <ol class="breadcrumb bg-light p-2 rounded shadow-sm mb-0">
+                                <li class="breadcrumb-item"><a href="{{ url_for('admin_bp.dashboard') }}"
+                                        class="text-dark fw-bold"><i class="mdi mdi-home-outline"></i> Home</a></li>
+                                <li class="breadcrumb-item active text-primary fw-bold">Profile</li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <section class="content">
+                <div class="row g-4">
+
+                    <!-- Profile Info Card -->
+                    <div class="col-md-4">
+                        <div class="card shadow-lg border-0 rounded-4 overflow-hidden text-center">
+                            <div class="bg-gradient-primary text-white p-4">
+                                <div class="rounded-circle bg-white d-inline-flex align-items-center justify-content-center shadow mb-3"
+                                    style="width:90px;height:90px;">
+                                    <i class="fas fa-user fs-1 text-primary"></i>
+                                </div>
+                                <h5 class="fw-bold mb-0">{{ current_user.full_name }}</h5>
+                                <small class="opacity-75 text-capitalize">{{ current_user.role }}</small>
+                            </div>
+                            <div class="card-body p-4">
+                                <ul class="list-unstyled text-start">
+                                    <li class="mb-3">
+                                        <small class="text-muted d-block">Email</small>
+                                        <span class="fw-semibold"><i class="fas fa-envelope text-primary me-2"></i>{{
+                                            current_user.email or 'Not set' }}</span>
+                                    </li>
+                                    <li class="mb-3">
+                                        <small class="text-muted d-block">Phone</small>
+                                        <span class="fw-semibold"><i class="fas fa-phone text-success me-2"></i>{{
+                                            current_user.phone or 'Not set' }}</span>
+                                    </li>
+                                    <li class="mb-3">
+                                        <small class="text-muted d-block">Address</small>
+                                        <span class="fw-semibold"><i
+                                                class="fas fa-map-marker-alt text-danger me-2"></i>{{
+                                            current_user.address or 'Not set' }}</span>
+                                    </li>
+                                    <li>
+                                        <small class="text-muted d-block">Member Since</small>
+                                        <span class="fw-semibold"><i class="fas fa-calendar text-info me-2"></i>
+                                            {% if current_user.created_at %}{{ current_user.created_at.strftime('%d %B
+                                            %Y') }}{% else %}N/A{% endif %}
+                                        </span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Edit + Password Change -->
+                    <div class="col-md-8">
+
+                        <!-- Edit Profile -->
+                        <div class="box shadow rounded-4 bg-white mb-4">
+                            <div class="box-header p-3 border-bottom d-flex align-items-center bg-light">
+                                <i class="fas fa-edit me-2 text-primary"></i>
+                                <h5 class="mb-0 fw-bold">Edit Profile</h5>
+                            </div>
+                            <div class="box-body p-4">
+                                <form method="POST" action="{{ url_for('admin_bp.update_profile') }}">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold small">Full Name</label>
+                                            <input type="text" name="full_name" value="{{ current_user.full_name }}"
+                                                class="form-control" placeholder="Full name">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold small">Email</label>
+                                            <input type="email" name="email" value="{{ current_user.email or '' }}"
+                                                class="form-control" placeholder="Email address">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold small">Phone</label>
+                                            <input type="tel" name="phone" value="{{ current_user.phone or '' }}"
+                                                class="form-control" placeholder="Phone number">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold small">Address</label>
+                                            <input type="text" name="address" value="{{ current_user.address or '' }}"
+                                                class="form-control" placeholder="Address">
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary mt-3">
+                                        <i class="fas fa-save me-2"></i>Save Changes
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Change Password -->
+                        <div class="box shadow rounded-4 bg-white">
+                            <div class="box-header p-3 border-bottom d-flex align-items-center bg-light">
+                                <i class="fas fa-lock me-2 text-danger"></i>
+                                <h5 class="mb-0 fw-bold">Change Password</h5>
+                            </div>
+                            <div class="box-body p-4">
+                                <form method="POST" action="{{ url_for('admin_bp.change_password') }}">
+                                    <div class="row g-3">
+                                        <div class="col-md-12">
+                                            <label class="form-label fw-semibold small">Current Password</label>
+                                            <input type="password" name="old_password" class="form-control"
+                                                placeholder="Enter current password" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold small">New Password</label>
+                                            <input type="password" name="new_password" id="newPass" class="form-control"
+                                                placeholder="New password" required minlength="6">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold small">Confirm New Password</label>
+                                            <input type="password" name="confirm_password" id="confirmPass"
+                                                class="form-control" placeholder="Confirm password" required
+                                                minlength="6">
+                                        </div>
+                                    </div>
+                                    <div id="passMismatch" class="text-danger small mt-1 d-none">Passwords do not match.
+                                    </div>
+                                    <button type="submit" id="changePwdBtn" class="btn btn-danger mt-3">
+                                        <i class="fas fa-key me-2"></i>Update Password
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="{{ url_for('static', filename='assets/js/vendors.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/pages/chat-popup.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/icons/feather-icons/feather.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/template.js') }}"></script>
+<script>
+    const newPass = document.getElementById('newPass');
+    const confirmPass = document.getElementById('confirmPass');
+    const mismatch = document.getElementById('passMismatch');
+    const btn = document.getElementById('changePwdBtn');
+
+    function checkPasswords() {
+        if (confirmPass.value && newPass.value !== confirmPass.value) {
+            mismatch.classList.remove('d-none');
+            btn.disabled = true;
+        } else {
+            mismatch.classList.add('d-none');
+            btn.disabled = false;
+        }
+    }
+    newPass.addEventListener('input', checkPasswords);
+    confirmPass.addEventListener('input', checkPasswords);
+</script>
+{% endblock %}

@@ -1,0 +1,488 @@
+﻿{% extends 'layout.html' %}
+{% block style %}
+.pagination .page-item.active .page-link {
+background-color: #007bff;
+color: #fff;
+border-color: #007bff;
+}
+.pagination .page-item .page-link {
+color: #007bff;
+}
+.pagination .page-item.disabled .page-link {
+color: #6c757d;
+pointer-events: none;
+}
+{% endblock %}
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+{% block content %}
+<div class="wrapper">
+    <div id="loader"></div>
+
+    {% include 'sidebar.html' %}
+
+    <div class="content-wrapper" style="min-height: 566px;">
+        <div class="container-full">
+            
+
+
+            <!-- Main content -->
+            <section class="content">
+                <div class="row">
+                    <div class="col-12 col-lg-3 col-xl-3">
+                        <form id="filter-form" class="card p-3">
+                            <h5>Filter Programs</h5>
+
+                            <!-- Hidden Fields -->
+                            <input type="hidden" name="country_id" value="{{ params.country_id }}">
+                            <input type="hidden" name="level" value="{{ params.level }}">
+                            <input type="hidden" name="discipline" value="{{ params.discipline }}">
+
+                            <!-- Term Filter -->
+                            <div class="form-group">
+                                <label for="filter-term">Term</label>
+                                <select id="filter-term" name="term" class="form-control">
+                                    <option value="">All Terms</option>
+                                    <option value="Winter Term">Winter Term (January – April)</option>
+                                    <option value="Summer Term">Summer Term (May – August)</option>
+                                    <option value="Fall Term">Fall Term (September – December)</option>
+                                    <!-- Add more terms dynamically if needed -->
+                                </select>
+                            </div>
+
+                            <!-- Competitiveness Filter -->
+                            <div class="form-group">
+                                <label for="filter-competitiveness">Competitiveness</label>
+                                <select id="filter-competitiveness" name="competitiveness" class="form-control">
+                                    <option value="">All Levels</option>
+                                    <option value="High">High (Very competitive)</option>
+                                    <option value="Moderate">Moderate (Somewhat competitive)</option>
+                                    <option value="Low">Low (Less competitive)</option>
+                                </select>
+                            </div>
+
+                            <!-- Campus Filter -->
+                            <div class="form-group">
+                                <label for="filter-campus">Campus</label>
+                                <input type="text" id="filter-campus" name="campus" class="form-control"
+                                       placeholder="Enter campus name">
+                            </div>
+
+                            <!-- Language Filter -->
+                            <div class="form-group">
+                                <label for="filter-language">Language</label>
+                                <select id="filter-language" name="language" class="form-control">
+                                    <option value="">All Languages</option>
+                                    <option value="English">English (Primary medium)</option>
+                                    <option value="French">French (Bilingual options available)</option>
+                                    <option value="Spanish">Spanish (Widely spoken in many regions)</option>
+                                    <option value="Mandarin">Mandarin (Programs in China)</option>
+                                    <!-- Add more languages dynamically if needed -->
+                                </select>
+                            </div>
+
+                            <!-- Fees Filter -->
+                            <div class="form-group">
+                                <label for="filter-fees">Maximum Fees</label>
+                                <input type="number" id="filter-fees" name="max_fees" class="form-control"
+                                       placeholder="Enter maximum amount" min="0">
+                            </div>
+
+                            <!-- Attendant Mode Filter -->
+                            <div class="form-group">
+                                <label for="filter-attendant-mode">Attendant Mode</label>
+                                <select id="filter-attendant-mode" name="attendant_mode" class="form-control">
+                                    <option value="">All Modes</option>
+                                    <option value="Full-Time">Full-Time (Standard attendance)</option>
+                                    <option value="Part-Time">Part-Time (Flexible attendance)</option>
+                                    <option value="Online">Online (Distance learning)</option>
+                                    <option value="Hybrid">Hybrid (Combination of online and in-person)</option>
+                                </select>
+                            </div>
+
+                            <!-- Buttons -->
+<!--                            <div class="d-flex justify-content-between mt-3">-->
+<!--                                <button type="submit" class="btn btn-primary">Apply Filters</button>-->
+<!--                                <button type="reset" class="btn btn-secondary">Reset</button>-->
+<!--                            </div>-->
+                        </form>
+                    </div>
+
+
+                    <div class="col-12 col-lg-9 col-xl-9">
+                        <!-- Loading Indicator (Initially hidden) -->
+                        <div id="loading-spinner" class="flipOutX" style="display: none; text-align: center;">
+<!--                            <p>Loading programs...</p>-->
+                            <img src="{{url_for('static', filename='assets/images/Skolaz-Logo-Blue-Gold.png')}}" alt="Loading..."/>
+                        </div>
+                        <div class="row" id="programs-container">
+                            {% if details.programmes %}
+                            {% for prog in details.programmes %}
+                            <div class="col-lg-6">
+                                <div class="box box-inverse box-info">
+                                    <div class="box-header with-border">
+                                        <h4 class="box-title blockquote">{{prog.name}} <i class="text-warning "></i>
+                                        </h4>
+                                        <ul class="box-controls pull-right">
+                                            <li class="dropdown">
+                                                <a data-bs-toggle="dropdown" href="#" aria-expanded="false" class=""><i
+                                                        class="ti-more-alt rotate-90 text-white"></i></a>
+                                                <div class="dropdown-menu dropdown-menu-end" style="">
+                                                    <a class="dropdown-item"
+                                                       href="{{ url_for('home_bp.single_programme', id=prog.id) }}"><i
+                                                            class="ti-file"></i> Details</a>
+                                                    <a class="dropdown-item"
+                                                       href="{{ url_for('home_bp.single_programme_pdf', id=prog.id) }}"><i
+                                                            class="ti-download"></i> Download</a>
+                                                    <a class="dropdown-item"
+                                                       href="{{ url_for('home_bp.single_programme_pdf', id=prog.id) }}"><i
+                                                            class="ti-printer"></i> Print</a>
+                                                    <!--<div class="dropdown-divider"></div>-->
+                                                    <!--<a class="dropdown-item" href="#"><i class="ti-settings"></i>-->
+                                                    <!--    Settings</a>-->
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="box-body ribbon-box bg-white text-info">
+                                        <div class="ribbon ribbon-warning"><img src="{{prog.university_info.logo_url}}"
+                                                                                alt="user"
+                                                                                class="rounded-circle bg-success-light"
+                                                                                width="30" height="30">
+                                            {{prog.university_info.name}}
+                                            <a class="text-white" href="{{prog.university_info.website_url}}"
+                                               target="_blank" rel="noopener">
+                                                <i class="fa fa-link" aria-hidden="true"></i>
+                                            </a>
+                                            <b class="text-dark">({{prog.university_info.location}})</b></div>
+                                        <p class="mb-0">{{ prog.desc[:150] }}...</p>
+                                        <div class="media align-items-center">
+                                            <nav class="nav mt-2">
+                                                <a class="nav-link"
+                                                   href="{{ url_for('home_bp.single_programme', id=prog.id) }}"><i
+                                                        class="fa fa-sticky-note" aria-hidden="true"></i>
+                                                    <!--<a class="nav-link" href="{{prog.prog_url}}" target="_blank"><i-->
+                                                            <!--class="fa fa-link" aria-hidden="true"></i></a>-->
+                                                    <a class="nav-link"
+                                                       href="{{ url_for('home_bp.single_programme_pdf', id=prog.id) }}"><i
+                                                            class="ti-printer"></i></a>
+                                                    <a class="nav-link"
+                                                       href="{{ url_for('home_bp.single_programme_pdf', id=prog.id) }}">
+                                                        <i class="ti-file"></i>
+                                                    </a>
+
+
+                                            </nav>
+                                        </div>
+                                    </div> <!-- end box-body-->
+                                </div>
+                            </div>
+
+                            {% endfor %}
+
+
+                            {% else %}
+                            <p>No Programmes found for your selection.</p>
+                            {% endif %}
+
+                        </div>
+						<!-- Pagination Container -->
+					<div id="pagination-container" class="pagination-container"></div>
+                    </div>
+
+                </div>
+
+            </section>
+            <!-- /.content -->
+        </div>
+    </div>
+
+
+    {% endblock %}
+    {% block script %}
+
+    <!-- Vendor JS -->
+    <script src="{{url_for('static', filename='assets/js/vendors.min.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/js/pages/chat-popup.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/icons/feather-icons/feather.min.js')}}"></script>
+
+    <script src="{{url_for('static', filename='assets/vendor_components/bootstrap-tagsinput/dist/bootstrap-tagsinput.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/vendor_components/chart.js-master/Chart.min.js')}}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="{{url_for('static', filename='assets/charts/echarts.min.js')}}"></script>
+
+    <!-- Resources -->
+    <script src="{{url_for('static', filename='assets/charts/index.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/charts/xy.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/charts/radar.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/charts/themes/Animated.js')}}"></script>
+
+    <!-- Chat-Bot Admin App -->
+    <script src="{{url_for('static', filename='assets/js/template.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/js/pages/overview.js')}}"></script>
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Function to generate the pagination
+    function renderPagination(totalPages, currentPage) {
+        const container = document.getElementById("pagination-container");
+
+        if (!container) {
+            console.error("Pagination container not found!");
+            return;
+        }
+
+        container.innerHTML = ""; // Clear existing pagination
+
+        const createPageLink = (page, label, isActive, isDisabled) => {
+            const li = document.createElement("li");
+            li.className = `page-item ${isActive ? "active" : ""} ${isDisabled ? "disabled" : ""}`;
+            const link = document.createElement("a");
+            link.className = "page-link";
+            link.textContent = label || page;
+            if (!isDisabled) {
+                link.href = "#";
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    loadPrograms(page); // Load the programs for the clicked page
+                });
+            }
+            li.appendChild(link);
+            return li;
+        };
+
+        const ul = document.createElement("ul");
+        ul.className = "pagination";
+
+        ul.appendChild(createPageLink(currentPage - 1, "Previous", false, currentPage === 1));
+
+        const startPage = Math.max(1, currentPage - 2);
+        const endPage = Math.min(totalPages, currentPage + 2);
+        for (let i = startPage; i <= endPage; i++) {
+            ul.appendChild(createPageLink(i, null, i === currentPage, false));
+        }
+
+        ul.appendChild(createPageLink(currentPage + 1, "Next", false, currentPage === totalPages));
+
+        container.appendChild(ul);
+    }
+
+    // Function to fetch and render programs using POST request
+    function loadPrograms(page = 1) {
+    	const container = document.getElementById("programs-container");
+        container.innerHTML = ""; // Clear the container before adding new programs
+        // Show the loading indicator
+        showLoading(true);
+
+        const formData = new FormData(document.getElementById("filter-form"));
+        formData.set("page", page);  // Set page parameter
+
+        fetch(`/filter_programme`, {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Hide the loading indicator
+            showLoading(false);
+
+            // Log the entire API response to the console to inspect the structure
+            console.log("API Response:", data);
+
+            // Check if data.programmes exists and if it's an object with the required 'programmes' array
+            if (data && data.error) {
+                // If an error message is present in the response
+                renderPrograms([]);  // Clear the existing programs
+                updateTotalPrograms(0); // Set the total programs count to 0
+                displayError(data.error); // Display the error message
+            } else if (data && data.programmes && Array.isArray(data.programmes.programmes)) {
+                renderPrograms(data.programmes.programmes);
+                renderPagination(data.programmes.pages, data.programmes.current_page);
+                updateTotalPrograms(data.programmes.total); // Update the "total" number of programs
+            } else {
+                // Log a clear error message if the expected structure isn't found
+                console.error("Invalid response structure: data.programmes is undefined or doesn't have 'programmes'.");
+            }
+        })
+        .catch(error => {
+            // Hide the loading indicator
+            showLoading(false);
+            console.error("Error fetching programs:", error);
+        });
+    }
+
+    // Function to update the total programs count in the breadcrumb
+    function updateTotalPrograms(total) {
+        const totalProgrammesElement = document.querySelector(".pfound");
+        if (totalProgrammesElement) {
+            totalProgrammesElement.textContent = `(${total}) Programmes Found`;
+        }
+    }
+
+    // Function to render the programs
+    function renderPrograms(programs) {
+        const container = document.getElementById("programs-container");
+        container.innerHTML = ""; // Clear the container before adding new programs
+
+        // Check if programs is an array and has content
+        if (Array.isArray(programs) && programs.length > 0) {
+            programs.forEach(program => {
+                const div = document.createElement("div");
+                div.className = "col-lg-6";
+
+                div.innerHTML = `
+                    <div class="box box-inverse box-info">
+                        <div class="box-header with-border">
+                            <h4 class="box-title blockquote">${program.name} <i class="text-warning"></i></h4>
+                            <ul class="box-controls pull-right">
+                                <li class="dropdown">
+                                    <a data-bs-toggle="dropdown" href="#" aria-expanded="false"><i class="ti-more-alt rotate-90 text-white"></i></a>
+                                    <div class="dropdown-menu dropdown-menu-end">
+                                        <a class="dropdown-item" href="/single_programme/${program.id}"><i class="ti-file"></i> Details</a>
+                                        <a class="dropdown-item" href="/single_programme_pdf/${program.id}"><i class="ti-download"></i> Download</a>
+                                        <a class="dropdown-item" href="/single_programme_pdf/${program.id}"><i class="ti-printer"></i> Print</a>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="box-body ribbon-box bg-white text-info">
+                            <div class="ribbon ribbon-warning">
+                                <img src="${program.university_info.logo_url}" alt="university-logo" class="rounded-circle bg-success-light" width="30" height="30">
+                                ${program.university_info.name}
+                                <b class="text-dark">(${program.university_info.location})</b>
+                            </div>
+                            <p class="mb-0">${program.desc ? program.desc.slice(0, 150) + '...' : ''}</p>
+                            <div class="media align-items-center">
+                                <nav class="nav mt-2">
+                                    <a class="nav-link" href="/single_programme/${program.id}"><i class="fa fa-sticky-note" aria-hidden="true"></i></a>
+                                    <a class="nav-link" href="/single_programme_pdf/${program.id}"><i class="ti-printer"></i></a>
+                                    <a class="nav-link" href="/single_programme_pdf/${program.id}"><i class="ti-file"></i></a>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        } else {
+            container.innerHTML = "<p>No programs found for your selection.</p>";
+        }
+    }
+
+    // Function to display an error message
+    function displayError(errorMessage) {
+        const container = document.getElementById("programs-container");
+        container.innerHTML = `<p class="text-danger">${errorMessage}</p>`;
+    }
+
+    // Function to show or hide the loading spinner
+    function showLoading(isLoading) {
+        const loader = document.getElementById("loading-spinner");
+        if (loader) {
+            loader.style.display = isLoading ? "block" : "none"; // Show loader if isLoading is true
+        }
+    }
+
+    // Automatically apply filter when a field is changed
+    const filterForm = document.getElementById("filter-form");
+
+    if (filterForm) {
+        const formElements = filterForm.querySelectorAll("input, select");
+
+        formElements.forEach(element => {
+            element.addEventListener("input", function () {
+                loadPrograms(); // Fetch the programs whenever a field is changed
+            });
+        });
+    }
+
+    // Load programs initially when the page loads
+    loadPrograms();
+});
+</script>
+
+
+    {% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+
+    <script>
+
+
+
+
+
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    // Initialize the chart
+    var chartDom = document.getElementById('analytics-chart');
+    var myChart = echarts.init(chartDom);
+
+    var option = {
+        title: {
+            text: 'Analytics',
+        },
+        tooltip: {},
+        legend: {
+            data: ['Active', 'Completed']
+        },
+        xAxis: {
+            data: ['Metric']
+        },
+        yAxis: {},
+        series: [
+            {
+                name: 'Active',
+                type: 'bar',
+                data: [0] // Initial data
+            },
+            {
+                name: 'Completed',
+                type: 'bar',
+                data: [0] // Initial data
+            }
+        ]
+    };
+
+    myChart.setOption(option);
+
+    // Fetch data from the backend
+    function fetchData() {
+        fetch('/get-analytics-data')
+            .then(response => response.json())
+            .then(data => {
+                // Update the chart with dynamic data
+                myChart.setOption({
+                    series: [
+                        {
+                            name: 'Active',
+                            data: [data.active]
+                        },
+                        {
+                            name: 'Completed',
+                            data: [data.completed]
+                        }
+                    ]
+                });
+            })
+            .catch(error => console.error('Error fetching data:', error));
+    }
+
+    // Call fetchData on page load
+    fetchData();
+
+    // Optionally, you can add event listeners to update data based on user interactions, like:
+    document.querySelector('.dropdown-item').addEventListener('click', function () {
+        // Fetch and update data when "Day", "Week", or "Month" is clicked
+        fetchData();
+    });
+});
+
+
+
+
+
+
+
+
+
+
+    </script>

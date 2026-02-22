@@ -1,0 +1,277 @@
+{% extends 'layout.html' %}
+
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <div id="loader"></div>
+
+    {% include 'sidebar.html' %}
+    {% include 'flash.html' %}
+
+    <div class="content-wrapper">
+        <div class="container-full">
+            <div class="content-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <div class="me-auto">
+                        <h4 class="page-title bg-gradient-primary fw-bold text-white p-3 rounded-top shadow-sm">
+                            👥 Registered Riders
+                        </h4>
+                        <nav class="mt-2">
+                            <ol class="breadcrumb bg-light p-2 rounded shadow-sm mb-0">
+                                <li class="breadcrumb-item">
+                                    <a href="{{ url_for('admin_bp.dashboard') }}" class="text-dark fw-bold">
+                                        <i class="mdi mdi-home-outline"></i> Home
+                                    </a>
+                                </li>
+                                <li class="breadcrumb-item active text-primary fw-bold" aria-current="page">
+                                    Riders
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
+                    <!-- Search and Add Button -->
+                    <div class="d-flex align-items-center gap-2 mt-3 mt-md-0">
+                        <form action="{{ url_for('admin_bp.drivers') }}" method="get" class="d-flex">
+                            <input type="text" name="name" class="form-control" placeholder="Search by name..."
+                                required>
+                            <button type="submit" class="btn btn-primary ms-2">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </form>
+                        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createDriverModal">
+                            <i class="fas fa-plus"></i> Create Rider Account
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Create Driver Modal -->
+            <div class="modal fade" id="createDriverModal" tabindex="-1" aria-labelledby="createDriverModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content rounded-4 shadow-lg">
+                        <div class="modal-header bg-gradient-info text-white">
+                            <h5 class="modal-title fw-bold" id="createDriverModalLabel">🚗 Register New Rider</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            <form action="{{ url_for('admin_bp.drivers') }}" method="post" id="registerForm">
+
+                                <!-- Full Name -->
+                                <div class="form-group">
+                                    <div class="input-group mb-3">
+                                        <span class="input-group-text bg-transparent"><i class="ti-user"></i></span>
+                                        <input type="text" class="form-control ps-15 bg-transparent"
+                                            placeholder="Full Name" name="full_name" required>
+                                    </div>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="form-group">
+                                    <div class="input-group mb-3">
+                                        <span class="input-group-text bg-transparent"><i class="ti-email"></i></span>
+                                        <input type="email" class="form-control ps-15 bg-transparent"
+                                            placeholder="Email Address" name="email" required>
+                                    </div>
+                                </div>
+
+                                <!-- Phone -->
+                                <div class="form-group">
+                                    <div class="input-group mb-3">
+                                        <span class="input-group-text bg-transparent"><i class="ti-mobile"></i></span>
+                                        <input type="tel" class="form-control ps-15 bg-transparent"
+                                            placeholder="Phone Number" name="phone" required>
+                                    </div>
+                                </div>
+
+                                <!-- Password -->
+                                <div class="form-group">
+                                    <div class="input-group mb-3">
+                                        <span class="input-group-text bg-transparent"><i class="ti-lock"></i></span>
+                                        <input type="password" class="form-control ps-15 bg-transparent"
+                                            placeholder="Password" id="password" name="password" required>
+                                    </div>
+                                </div>
+
+                                <!-- Confirm Password -->
+                                <div class="form-group">
+                                    <div class="input-group mb-3">
+                                        <span class="input-group-text bg-transparent"><i class="ti-lock"></i></span>
+                                        <input type="password" class="form-control ps-15 bg-transparent"
+                                            placeholder="Confirm Password" id="confirm_password" name="confirm_password"
+                                            required>
+                                    </div>
+                                    <small id="passwordMismatchMessage" style="color: red; display: none;">
+                                        Passwords do not match!
+                                    </small>
+                                </div>
+
+                                <!-- Terms and Conditions -->
+                                <div class="row">
+                                    <!-- Submit Button -->
+                                    <div class="col-12 text-center mt-3">
+                                        <button type="submit" class="btn btn-info" id="submitBtn" disabled>
+                                            Register
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="content">
+                <div class="row">
+                    {% for user in drivers %}
+                    <div class="col-md-6 col-xl-4 mb-4">
+                        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                            <!-- Header -->
+                            <div class="bg-gradient-primary text-white p-4">
+                                <h5 class="fw-bold mb-1">{{ user.full_name }}</h5>
+                                <small>Joined {{ user.created_at.strftime('%d %B %Y') }}</small>
+                            </div>
+
+                            <!-- Body -->
+                            <div class="card-body p-4">
+                                <p class="mb-2">
+                                    <i class="fas fa-envelope text-primary me-2"></i>
+                                    {{ user.email if user.email else 'No email provided' }}
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-phone text-success me-2"></i>
+                                    {{ user.phone }}
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                    {{ user.address if user.address else 'No address provided' }}
+                                </p>
+                                <p class="mb-0">
+                                    <i class="fas fa-user-tag text-warning me-2"></i>
+                                    Role: <span class="fw-bold text-dark">{{ user.role|capitalize }}</span>
+                                </p>
+                            </div>
+
+                            <!-- Footer -->
+                            <div class="card-footer bg-light p-3 d-flex justify-content-between">
+                                <span class="badge {% if user.is_active %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ 'Active' if user.is_active else 'Inactive' }}
+                                </span>
+                                <a href="{{ url_for('admin_bp.driver_profile', driver_id=user.id) }}"
+                                    class="btn btn-sm btn-outline-primary rounded-pill">
+                                    <i class="fas fa-eye me-1"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if pagination.pages > 1 %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center shadow-sm rounded overflow-hidden">
+
+                        <!-- Previous Button -->
+                        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                            <a class="page-link"
+                                href="{{ url_for('admin_bp.drivers', page=pagination.prev_num, name=name_filter) }}"
+                                aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+
+                        <!-- Page Numbers -->
+                        {% for page_num in pagination.iter_pages(left_edge=2, left_current=2, right_current=2,
+                        right_edge=2) %}
+                        {% if page_num %}
+                        <li class="page-item {% if pagination.page == page_num %}active{% endif %}">
+                            <a class="page-link"
+                                href="{{ url_for('admin_bp.drivers', page=page_num, name=name_filter) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">…</span>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+
+                        <!-- Next Button -->
+                        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                            <a class="page-link"
+                                href="{{ url_for('admin_bp.drivers', page=pagination.next_num, name=name_filter) }}"
+                                aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+
+                    </ul>
+                </nav>
+                {% endif %}
+
+                {% if not drivers %}
+                <div class="text-center py-5">
+                    <p class="text-muted">No registered drivers found.</p>
+                </div>
+                {% endif %}
+
+            </section>
+        </div>
+    </div>
+
+</div>
+<!-- Password Match Script -->
+<script>
+    document.getElementById("registerForm").addEventListener("input", function () {
+        let password = document.getElementById("password").value;
+        let confirm_password = document.getElementById("confirm_password").value;
+        let message = document.getElementById("passwordMismatchMessage");
+        let submitBtn = document.getElementById("submitBtn");
+
+        if (password && confirm_password) {
+            if (password !== confirm_password) {
+                message.style.display = "block";
+                submitBtn.disabled = true;
+            } else {
+                message.style.display = "none";
+                submitBtn.disabled = false;
+            }
+        } else {
+            submitBtn.disabled = true;
+            message.style.display = "none";
+        }
+    });
+
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const buttons = document.querySelectorAll(".edit-attendance-btn");
+        const modal = document.getElementById("editAttendanceModal");
+
+        buttons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.getElementById("edit-attendance-id").value = btn.dataset.id;
+                document.getElementById("edit-service-date").value = btn.dataset.date;
+                document.getElementById("edit-service-date").max = new Date().toISOString().split("T")[0];
+                document.getElementById("edit-male").value = btn.dataset.male;
+                document.getElementById("edit-female").value = btn.dataset.female;
+                document.getElementById("edit-children").value = btn.dataset.children;
+                document.getElementById("edit-guests").value = btn.dataset.guests;
+            });
+        });
+    });
+
+
+</script>
+
+{% endblock %}
+
+{% block script %}
+<script src="{{ url_for('static', filename='assets/js/vendors.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/pages/chat-popup.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/icons/feather-icons/feather.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/template.js') }}"></script>
+{% endblock %}

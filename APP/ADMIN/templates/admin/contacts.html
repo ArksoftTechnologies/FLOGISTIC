@@ -1,0 +1,180 @@
+{% extends 'layout.html' %}
+
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+{% block content %}
+<div class="wrapper">
+    <div id="loader"></div>
+
+    {% include 'sidebar.html' %}
+    {% include 'flash.html' %}
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+        <div class="container-full">
+            <!-- Main content -->
+            <section class="content">
+                <div class="row">
+                    <div class="col-xl-12 col-md-12 col-12">
+                        <div class="box">
+                            <div class="box-header d-flex justify-content-between align-items-center bg-gradient-primary text-white p-4 rounded-top">
+                <h4 class="box-title mb-0 fw-bold">📞 {{book.replace('_', ' ').upper()}}</h4>
+            </div>
+                            <!-- /.box-header -->
+                            <div class="box-body no-padding">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <tbody>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Phone</th>
+                                            <th>Address</th>
+                                        </tr>
+                                        {% for v in contacts %}
+                                        <tr>
+                                            <td class="py-2">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="d-flex flex-column fw-500">
+                                                        <a href="#" class="text-dark hover-primary m-0 fs-14">{{
+                                                            v.first_name }} {{ v.last_name }}</a>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>{{ v.email }}</td>
+                                            <td>{{ v.contact }}</td>
+                                            <td>{{ v.address }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <!-- /.box-body -->
+                        </div>
+                        <!-- /.box -->
+                    </div>
+                    <div class="col-lg-3 col-md-12" style="display:none;">
+                        <div class="box pull-up">
+                            <div class="box-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h3 class="no-margin fw-500 fs-22 pb-0">Analytics</h3>
+                                    <div class="text-center me-10">
+                                        <button class="btn p-0" type="button" data-bs-toggle="dropdown"
+                                                aria-expanded="false"><i class="fa fa-ellipsis-v"></i></button>
+                                        <div class="dropdown-menu" style="">
+                                            <a class="dropdown-item" href="#">Day</a>
+                                            <a class="dropdown-item" href="#">Week</a>
+                                            <a class="dropdown-item" href="#">Month</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="analytics-chart" style="position: relative;height: 163px;"></div>
+                                <div class="text-center mt-5">
+                                    <span><i class="mdi mdi-octagon text-primary"></i> Active </span>
+                                    <span><i class="mdi mdi-octagon text-secondary"></i> Completed </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </div>
+    <!-- /.content-wrapper -->
+
+
+    {% endblock %}
+    {% block script %}
+
+    <!-- Vendor JS -->
+    <script src="{{url_for('static', filename='assets/js/vendors.min.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/js/pages/chat-popup.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/icons/feather-icons/feather.min.js')}}"></script>
+
+    <script src="{{url_for('static', filename='assets/vendor_components/bootstrap-tagsinput/dist/bootstrap-tagsinput.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/vendor_components/chart.js-master/Chart.min.js')}}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="{{url_for('static', filename='assets/charts/echarts.min.js')}}"></script>
+
+    <!-- Resources -->
+    <script src="{{url_for('static', filename='assets/charts/index.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/charts/xy.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/charts/radar.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/charts/themes/Animated.js')}}"></script>
+
+    <!-- Chat-Bot Admin App -->
+    <script src="{{url_for('static', filename='assets/js/template.js')}}"></script>
+    <script src="{{url_for('static', filename='assets/js/pages/overview.js')}}"></script>
+
+    {% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+
+    <script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Initialize the chart
+    var chartDom = document.getElementById('analytics-chart');
+    var myChart = echarts.init(chartDom);
+
+    var option = {
+        title: {
+            text: 'Analytics',
+        },
+        tooltip: {},
+        legend: {
+            data: ['Active', 'Completed']
+        },
+        xAxis: {
+            data: ['Metric']
+        },
+        yAxis: {},
+        series: [
+            {
+                name: 'Active',
+                type: 'bar',
+                data: [0] // Initial data
+            },
+            {
+                name: 'Completed',
+                type: 'bar',
+                data: [0] // Initial data
+            }
+        ]
+    };
+
+    myChart.setOption(option);
+
+    // Fetch data from the backend
+    function fetchData() {
+        fetch('/get-analytics-data')
+            .then(response => response.json())
+            .then(data => {
+                // Update the chart with dynamic data
+                myChart.setOption({
+                    series: [
+                        {
+                            name: 'Active',
+                            data: [data.active]
+                        },
+                        {
+                            name: 'Completed',
+                            data: [data.completed]
+                        }
+                    ]
+                });
+            })
+            .catch(error => console.error('Error fetching data:', error));
+    }
+
+    // Call fetchData on page load
+    fetchData();
+
+    // Optionally, you can add event listeners to update data based on user interactions, like:
+    document.querySelector('.dropdown-item').addEventListener('click', function () {
+        // Fetch and update data when "Day", "Week", or "Month" is clicked
+        fetchData();
+    });
+});
+
+
+    </script>
+

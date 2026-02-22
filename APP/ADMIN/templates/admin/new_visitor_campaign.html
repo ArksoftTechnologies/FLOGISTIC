@@ -1,0 +1,66 @@
+{% extends 'layout.html' %}
+
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+
+{% block content %}
+{% include 'flash.html' %}
+{% include 'sidebar.html' %}
+
+<div class="content-wrapper">
+    <div class="container-full">
+        <!-- Main content -->
+        <section class="content">
+            <!-- Callout Section -->
+<!--            <div class="callout bg-gradient-primary text-center p-4 text-white shadow-sm rounded">-->
+<!--                <h4 class="mb-3">-->
+<!--                    <i class="fas fa-bullhorn fa-3x"></i>-->
+<!--                </h4>-->
+<!--                <p class="fs-5 mb-0">-->
+<!--                    Ready to spread the word? Start by creating your campaign!-->
+<!--                </p>-->
+<!--            </div>-->
+
+            <!-- Campaign Form -->
+            <div class="row justify-content-center mt-4">
+                <div class="col-lg-8">
+                    <div class="card shadow border-0">
+                        <div class="card-header  bg-gradient-primary text-white text-center">
+                            <h3 class="mb-0 fw-bold"><i class="fas fa-bullhorn fa-2x "></i> Start a new Campaign</h3>
+                        </div>
+                        <div class="card-body p-4">
+                            <form action="{{ url_for('admin_bp.new_visitor_campaign', church_slug=church.slug) }}" method="POST">
+                                <!-- Hidden Fields from Data Dictionary -->
+
+                                {% for key, value in data.items() %}
+                                {% if key != 'campaigns' %}
+                                <input type="hidden" name="{{ key }}" value="{{ value or 'None' }}">
+                                {% endif %}
+                                {% endfor %}
+
+                                <!-- Campaign Dropdown -->
+                                <div class="mb-4">
+                                    <label for="campaigns" class="form-label fw-semibold">Select a Campaign</label>
+                                    <select class="form-select" id="campaigns" name="campaign">
+                                        {% for campaign in data['campaigns']['results'] %}
+                                        <option value="{{ campaign.url }}">{{ campaign.name.replace("_", " ").upper() }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-paper-plane"></i> Start Campaign
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- /.content -->
+    </div>
+</div>
+
+{% endblock %}

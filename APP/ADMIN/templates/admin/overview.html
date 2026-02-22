@@ -1,0 +1,439 @@
+{% extends 'layout.html' %}
+
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+{% block content %}
+<div class="wrapper">
+    <div id="loader"></div>
+
+    {% include 'sidebar.html' %}
+    {% include 'flash.html' %}
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+        <div class="container-full">
+            <!-- Main content -->
+            <section class="content">
+                <div class="row">
+                    <div class="row g-4">
+                        <!-- Total Customers -->
+                        <div class="col-lg-3 col-md-6">
+                            <div
+                                class="box shadow-lg rounded-4 p-4 position-relative overflow-hidden bg-gradient-primary text-white">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-box rounded-circle bg-white text-primary d-flex align-items-center justify-content-center me-3"
+                                        style="width: 60px; height: 60px;">
+                                        <i class="fas fa-users fs-24"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="fw-bold mb-1">Total Customers</h4>
+                                        <h2 class="fw-bold mb-0">{{ total_customers or 0 }}</h2>
+                                        <p class="mt-1"><i class="fas fa-user-plus text-warning"></i> <strong>{{
+                                                new_customers or 0 }}</strong> Joined This Month</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total Drivers -->
+                        <div class="col-lg-3 col-md-6">
+                            <div
+                                class="box shadow-lg rounded-4 p-4 position-relative overflow-hidden bg-gradient-success text-white">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-box rounded-circle bg-white text-success d-flex align-items-center justify-content-center me-3"
+                                        style="width: 60px; height: 60px;">
+                                        <i class="fas fa-motorcycle fs-24"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="fw-bold mb-1">Total Riders</h4>
+                                        <h2 class="fw-bold mb-0">{{ total_drivers or 0 }}</h2>
+                                        <p class="mt-1"><i class="fas fa-user-check text-warning"></i> <strong>{{
+                                                active_drivers or 0 }}</strong> Active</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total Orders -->
+                        <div class="col-lg-3 col-md-6">
+                            <div
+                                class="box shadow-lg rounded-4 p-4 position-relative overflow-hidden bg-gradient-danger text-white">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-box rounded-circle bg-white text-danger d-flex align-items-center justify-content-center me-3"
+                                        style="width: 60px; height: 60px;">
+                                        <i class="fas fa-box fs-24"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="fw-bold mb-1">Total Orders</h4>
+                                        <h2 class="fw-bold mb-0">{{ total_orders or 0 }}</h2>
+                                        <p class="mt-1"><strong>{{ completed_orders or 0 }}</strong> Completed</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Support Tickets -->
+                        <div class="col-lg-3 col-md-6">
+                            <a href="{{ url_for('admin_bp.support_messages') }}" class="text-decoration-none">
+                                <div class="box shadow-lg rounded-4 p-4 position-relative overflow-hidden text-white"
+                                    style="background: linear-gradient(135deg, #00838f, #006064);">
+                                    <div class="d-flex align-items-center">
+                                        <div class="icon-box rounded-circle bg-white d-flex align-items-center justify-content-center me-3"
+                                            style="width: 60px; height: 60px; color: #006064;">
+                                            <i class="fas fa-headset fs-24"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="fw-bold mb-1">Support Tickets</h4>
+                                            <h2 class="fw-bold mb-0">{{ open_tickets or 0 }}</h2>
+                                            <p class="mt-1">
+                                                <i class="fas fa-clock text-warning"></i>
+                                                <strong>{{ in_review_tickets or 0 }}</strong> In Review
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+                        <!-- Quick Actions Panel -->
+                        <div class="col-12 col-md-6 col-lg-4 mb-4">
+                            <div class="box shadow-lg rounded-4 bg-white" style="min-height:420px;">
+                                <div
+                                    class="box-header d-flex align-items-center bg-gradient-primary text-white p-3 rounded-top">
+                                    <i class="fas fa-bolt me-2 fs-5"></i>
+                                    <h4 class="box-title mb-0 fw-bold">Quick Actions</h4>
+                                </div>
+                                <div class="box-body p-3">
+                                    <div class="row g-3">
+
+                                        <!-- Drivers -->
+                                        <div class="col-6">
+                                            <a href="{{ url_for('admin_bp.drivers') }}"
+                                                class="quick-action-card d-flex flex-column align-items-center justify-content-center text-decoration-none rounded-4 p-3 h-100 shadow-sm"
+                                                style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);transition:transform .2s,box-shadow .2s;">
+                                                <div class="qa-icon rounded-circle d-flex align-items-center justify-content-center mb-2 shadow"
+                                                    style="width:52px;height:52px;background:#43a047;">
+                                                    <i class="fas fa-motorcycle text-white fs-5"></i>
+                                                </div>
+                                                <span class="fw-bold text-dark small text-center">Drivers</span>
+                                                <small class="text-muted" style="font-size:11px;">{{ total_drivers }}
+                                                    Total</small>
+                                            </a>
+                                        </div>
+
+                                        <!-- Customers -->
+                                        <div class="col-6">
+                                            <a href="{{ url_for('admin_bp.customers') }}"
+                                                class="quick-action-card d-flex flex-column align-items-center justify-content-center text-decoration-none rounded-4 p-3 h-100 shadow-sm"
+                                                style="background:linear-gradient(135deg,#e3f2fd,#bbdefb);transition:transform .2s,box-shadow .2s;">
+                                                <div class="qa-icon rounded-circle d-flex align-items-center justify-content-center mb-2 shadow"
+                                                    style="width:52px;height:52px;background:#1e88e5;">
+                                                    <i class="fas fa-users text-white fs-5"></i>
+                                                </div>
+                                                <span class="fw-bold text-dark small text-center">Customers</span>
+                                                <small class="text-muted" style="font-size:11px;">{{ total_customers }}
+                                                    Total</small>
+                                            </a>
+                                        </div>
+
+                                        <!-- Orders -->
+                                        <div class="col-6">
+                                            <a href="{{ url_for('admin_bp.orders') }}"
+                                                class="quick-action-card d-flex flex-column align-items-center justify-content-center text-decoration-none rounded-4 p-3 h-100 shadow-sm"
+                                                style="background:linear-gradient(135deg,#fff8e1,#ffecb3);transition:transform .2s,box-shadow .2s;">
+                                                <div class="qa-icon rounded-circle d-flex align-items-center justify-content-center mb-2 shadow"
+                                                    style="width:52px;height:52px;background:#f9a825;">
+                                                    <i class="fas fa-box text-white fs-5"></i>
+                                                </div>
+                                                <span class="fw-bold text-dark small text-center">Orders</span>
+                                                <small class="text-muted" style="font-size:11px;">{{ active_orders }}
+                                                    Active</small>
+                                            </a>
+                                        </div>
+
+                                        <!-- Payments -->
+                                        <div class="col-6">
+                                            <a href="{{ url_for('admin_bp.payments') }}"
+                                                class="quick-action-card d-flex flex-column align-items-center justify-content-center text-decoration-none rounded-4 p-3 h-100 shadow-sm"
+                                                style="background:linear-gradient(135deg,#fce4ec,#f8bbd0);transition:transform .2s,box-shadow .2s;">
+                                                <div class="qa-icon rounded-circle d-flex align-items-center justify-content-center mb-2 shadow"
+                                                    style="width:52px;height:52px;background:#e53935;">
+                                                    <i class="fas fa-credit-card text-white fs-5"></i>
+                                                </div>
+                                                <span class="fw-bold text-dark small text-center">Payments</span>
+                                                <small class="text-muted" style="font-size:11px;">View History</small>
+                                            </a>
+                                        </div>
+
+                                        <!-- Reports -->
+                                        <div class="col-6">
+                                            <a href="{{ url_for('admin_bp.reports') }}"
+                                                class="quick-action-card d-flex flex-column align-items-center justify-content-center text-decoration-none rounded-4 p-3 h-100 shadow-sm"
+                                                style="background:linear-gradient(135deg,#ede7f6,#d1c4e9);transition:transform .2s,box-shadow .2s;">
+                                                <div class="qa-icon rounded-circle d-flex align-items-center justify-content-center mb-2 shadow"
+                                                    style="width:52px;height:52px;background:#7b1fa2;">
+                                                    <i class="fas fa-chart-bar text-white fs-5"></i>
+                                                </div>
+                                                <span class="fw-bold text-dark small text-center">Reports</span>
+                                                <small class="text-muted" style="font-size:11px;">Analytics</small>
+                                            </a>
+                                        </div>
+
+                                        <!-- Support -->
+                                        <div class="col-6">
+                                            <a href="{{ url_for('admin_bp.support_messages') }}"
+                                                class="quick-action-card d-flex flex-column align-items-center justify-content-center text-decoration-none rounded-4 p-3 h-100 shadow-sm"
+                                                style="background:linear-gradient(135deg,#e0f7fa,#b2ebf2);transition:transform .2s,box-shadow .2s;">
+                                                <div class="qa-icon rounded-circle d-flex align-items-center justify-content-center mb-2 shadow"
+                                                    style="width:52px;height:52px;background:#00838f;">
+                                                    <i class="fas fa-headset text-white fs-5"></i>
+                                                </div>
+                                                <span class="fw-bold text-dark small text-center">Support</span>
+                                                <small class="text-muted" style="font-size:11px;">Messages</small>
+                                            </a>
+                                        </div>
+
+                                        <!-- Settings -->
+                                        <div class="col-6">
+                                            <a href="{{ url_for('admin_bp.vehicle_types_settings') }}"
+                                                class="quick-action-card d-flex flex-column align-items-center justify-content-center text-decoration-none rounded-4 p-3 h-100 shadow-sm"
+                                                style="background:linear-gradient(135deg,#f3e5f5,#e1bee7);transition:transform .2s,box-shadow .2s;">
+                                                <div class="qa-icon rounded-circle d-flex align-items-center justify-content-center mb-2 shadow"
+                                                    style="width:52px;height:52px;background:#6a1b9a;">
+                                                    <i class="fas fa-cogs text-white fs-5"></i>
+                                                </div>
+                                                <span class="fw-bold text-dark small text-center">Settings</span>
+                                                <small class="text-muted" style="font-size:11px;">Vehicle Types</small>
+                                            </a>
+                                        </div>
+
+                                        <!-- Profile -->
+                                        <div class="col-6">
+                                            <a href="{{ url_for('admin_bp.profile') }}"
+                                                class="quick-action-card d-flex flex-column align-items-center justify-content-center text-decoration-none rounded-4 p-3 h-100 shadow-sm"
+                                                style="background:linear-gradient(135deg,#efebe9,#d7ccc8);transition:transform .2s,box-shadow .2s;">
+                                                <div class="qa-icon rounded-circle d-flex align-items-center justify-content-center mb-2 shadow"
+                                                    style="width:52px;height:52px;background:#5d4037;">
+                                                    <i class="fas fa-user-circle text-white fs-5"></i>
+                                                </div>
+                                                <span class="fw-bold text-dark small text-center">My Profile</span>
+                                                <small class="text-muted" style="font-size:11px;">Account</small>
+                                            </a>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <style>
+                            .quick-action-card:hover {
+                                transform: translateY(-4px);
+                                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+                            }
+                        </style>
+
+
+                        <!-- Member Inflow Chart Column -->
+                        <div class="col-12 col-lg-8 mb-4">
+                            <div class="box shadow-lg rounded-4 bg-white">
+                                <div
+                                    class="box-header d-flex justify-content-between align-items-center bg-gradient-info text-white p-3 rounded-top">
+                                    <h4 class="box-title mb-0 fw-bold">
+                                        <i class="fas fa-shopping-cart me-2"></i> Order Flow
+                                    </h4>
+                                    <select id="yearSelect" class="form-select bg-light text-dark"
+                                        style="width: 120px;">
+                                        <!-- Years will be populated dynamically -->
+                                    </select>
+                                </div>
+                                <div class="box-body d-flex justify-content-center p-4">
+                                    <canvas id="orderFlowChart" style="max-width: 100%; height: 250px;"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="box shadow-lg rounded-4 bg-white">
+                                <div
+                                    class="box-header d-flex justify-content-between align-items-center bg-gradient-info text-white p-3 rounded-top">
+                                    <h4 class="box-title mb-0 fw-bold">
+                                        <i class="fas fa-chart-bar me-2"></i> Customers Inflow Chart
+                                    </h4>
+                                    <select id="customerYearSelect" class="form-select bg-light text-dark"
+                                        style="width: 120px;">
+                                        <!-- Years will be populated dynamically -->
+                                    </select>
+                                </div>
+                                <div class="box-body d-flex justify-content-center p-4">
+                                    <canvas id="customerChart" style="max-width: 100%; height: 250px;"></canvas>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+
+                </div>
+
+
+        </div>
+        </section>
+    </div>
+</div>
+<!-- /.content-wrapper -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const yearSelect = document.getElementById("yearSelect");
+        const ctx = document.getElementById("orderFlowChart").getContext("2d");
+        let orderChart;
+
+        // Populate year dropdown
+        const currentYear = new Date().getFullYear();
+        for (let y = currentYear; y >= currentYear - 5; y--) {
+            let opt = document.createElement("option");
+            opt.value = y;
+            opt.textContent = y;
+            yearSelect.appendChild(opt);
+        }
+        yearSelect.value = currentYear;
+
+        // Fetch and update chart
+        function fetchOrderFlow(year) {
+            fetch(`/admin/order-flow?year=${year}`)
+                .then(res => res.json())
+                .then(data => {
+                    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                    if (orderChart) orderChart.destroy();
+                    orderChart = new Chart(ctx, {
+                        type: "line",
+                        data: {
+                            labels: months,
+                            datasets: [{
+                                label: `Orders in ${data.year}`,
+                                data: data.data,
+                                borderColor: "#17a2b8",
+                                backgroundColor: "rgba(23,162,184,0.2)",
+                                fill: true,
+                                tension: 0.3,
+                                borderWidth: 2,
+                                pointBackgroundColor: "#17a2b8"
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: { display: true, labels: { color: "#333" } }
+                            },
+                            scales: {
+                                y: { beginAtZero: true },
+                                x: { ticks: { color: "#555" } }
+                            }
+                        }
+                    });
+                });
+        }
+
+        // Initial load
+        fetchOrderFlow(currentYear);
+
+        // On year change
+        yearSelect.addEventListener("change", () => {
+            fetchOrderFlow(yearSelect.value);
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ctx = document.getElementById('customerChart').getContext('2d');
+        let customerChart;
+
+        // Generate year dropdown (last 5 years including current)
+        const yearSelect = document.getElementById('customerYearSelect');
+        const currentYear = new Date().getFullYear();
+        for (let y = currentYear; y >= currentYear - 4; y--) {
+            const option = document.createElement('option');
+            option.value = y;
+            option.textContent = y;
+            yearSelect.appendChild(option);
+        }
+
+        // Function to fetch and update chart
+        function fetchCustomerInflow(year) {
+            fetch(`/admin/customers-inflow/${year}`)
+                .then(res => res.json())
+                .then(data => {
+                    const months = [
+                        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+                    ];
+
+                    if (customerChart) {
+                        customerChart.destroy();
+                    }
+
+                    customerChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: months,
+                            datasets: [{
+                                label: `Customers Joined in ${year}`,
+                                data: data.monthly_counts,
+                                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                                borderColor: 'rgba(54, 162, 235, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: { stepSize: 1 }
+                                }
+                            }
+                        }
+                    });
+                });
+        }
+
+        // Load initial chart
+        fetchCustomerInflow(currentYear);
+
+        // Update chart on year change
+        yearSelect.addEventListener('change', function () {
+            fetchCustomerInflow(this.value);
+        });
+    });
+</script>
+
+{% endblock %}
+{% block script %}
+
+<!-- Vendor JS -->
+<script src="{{url_for('static', filename='assets/js/vendors.min.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/chat-popup.js')}}"></script>
+<script src="{{url_for('static', filename='assets/icons/feather-icons/feather.min.js')}}"></script>
+
+<script
+    src="{{url_for('static', filename='assets/vendor_components/bootstrap-tagsinput/dist/bootstrap-tagsinput.js')}}"></script>
+<script src="{{url_for('static', filename='assets/vendor_components/chart.js-master/Chart.min.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="{{url_for('static', filename='assets/charts/echarts.min.js')}}"></script>
+
+<!-- Resources -->
+<script src="{{url_for('static', filename='assets/charts/index.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/xy.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/radar.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/themes/Animated.js')}}"></script>
+
+<!-- Chat-Bot Admin App -->
+<script src="{{url_for('static', filename='assets/js/template.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/overview.js')}}"></script>
+
+
+{% endblock %}

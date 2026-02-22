@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.idea/
+instance/
+*.db
+*.sqlite
+.env
+APP.zip
+migrations/

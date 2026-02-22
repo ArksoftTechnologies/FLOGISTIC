@@ -1,0 +1,211 @@
+{% extends 'layout.html' %}
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <div id="loader"></div>
+    {% include 'sidebar.html' %}
+    {% include 'flash.html' %}
+
+    <div class="content-wrapper">
+        <div class="container-full">
+            <div class="content-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <div class="me-auto">
+                        <h4 class="page-title bg-gradient-primary fw-bold text-white p-3 rounded-top shadow-sm">
+                            💳 Payment History
+                        </h4>
+                        <nav class="mt-2">
+                            <ol class="breadcrumb bg-light p-2 rounded shadow-sm mb-0">
+                                <li class="breadcrumb-item"><a href="{{ url_for('admin_bp.dashboard') }}"
+                                        class="text-dark fw-bold"><i class="mdi mdi-home-outline"></i> Home</a></li>
+                                <li class="breadcrumb-item active text-primary fw-bold">Payments</li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <section class="content">
+                <!-- Summary Card -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card shadow text-white bg-gradient-success border-0 rounded-4">
+                            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                                <div>
+                                    <p class="mb-1 small opacity-75">Total Received (filtered)</p>
+                                    <h3 class="fw-bold mb-0">₦{{ "%.2f"|format(total_received) }}</h3>
+                                </div>
+                                <i class="fas fa-wallet fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card shadow text-white bg-gradient-info border-0 rounded-4">
+                            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                                <div>
+                                    <p class="mb-1 small opacity-75">Records Found</p>
+                                    <h3 class="fw-bold mb-0">{{ pagination.total }}</h3>
+                                </div>
+                                <i class="fas fa-list fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card shadow text-dark bg-light border-0 rounded-4">
+                            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                                <div>
+                                    <p class="mb-1 small text-muted">Filter Period</p>
+                                    <p class="fw-bold mb-0">
+                                        {% if date_from or date_to %}
+                                        {{ date_from or 'Start' }} → {{ date_to or 'Now' }}
+                                        {% else %}
+                                        All Time
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <i class="fas fa-calendar-alt fs-1 text-muted opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Form -->
+                <div class="box shadow rounded-4 bg-white mb-4">
+                    <div class="box-body p-3">
+                        <form method="get" action="{{ url_for('admin_bp.payments') }}"
+                            class="d-flex flex-wrap gap-2 align-items-end">
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">Status</label>
+                                <select name="status" class="form-select" style="width:150px;">
+                                    <option value="">All</option>
+                                    <option value="success" {% if status_filter=='success' %}selected{% endif %}>Success
+                                    </option>
+                                    <option value="pending" {% if status_filter=='pending' %}selected{% endif %}>Pending
+                                    </option>
+                                    <option value="failed" {% if status_filter=='failed' %}selected{% endif %}>Failed
+                                    </option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">From</label>
+                                <input type="date" name="date_from" value="{{ date_from }}" class="form-control"
+                                    style="width:160px;">
+                            </div>
+                            <div>
+                                <label class="form-label small fw-semibold mb-1">To</label>
+                                <input type="date" name="date_to" value="{{ date_to }}" class="form-control"
+                                    style="width:160px;">
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-filter me-1"></i>
+                                Filter</button>
+                            <a href="{{ url_for('admin_bp.payments') }}" class="btn btn-outline-secondary">Reset</a>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Payments Table -->
+                <div class="box shadow rounded-4 bg-white">
+                    <div class="box-body p-3">
+                        {% if payments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Reference</th>
+                                        <th>Customer</th>
+                                        <th>Order Ref</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for p in payments %}
+                                    <tr>
+                                        <td>{{ (pagination.page - 1) * 15 + loop.index }}</td>
+                                        <td><small class="text-muted font-monospace">{{ p.reference }}</small></td>
+                                        <td>
+                                            {% if p.user %}
+                                            <a href="{{ url_for('admin_bp.customer_profile', customer_id=p.user_id) }}"
+                                                class="text-dark fw-semibold">
+                                                {{ p.user.full_name }}
+                                            </a>
+                                            {% else %}N/A{% endif %}
+                                        </td>
+                                        <td>
+                                            {% if p.order %}
+                                            <a href="{{ url_for('admin_bp.order_detail', order_id=p.order_id) }}"
+                                                class="badge bg-primary text-white">{{ p.order.ref }}</a>
+                                            {% else %}N/A{% endif %}
+                                        </td>
+                                        <td class="fw-bold">₦{{ "%.2f"|format(p.amount) }}</td>
+                                        <td>
+                                            <span class="badge
+                                                {% if p.status == 'success' %}bg-success
+                                                {% elif p.status == 'failed' %}bg-danger
+                                                {% else %}bg-warning{% endif %}">
+                                                {{ p.status|capitalize }}
+                                            </span>
+                                        </td>
+                                        <td><small>{{ p.created_at.strftime('%d %b %Y %H:%M') }}</small></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot class="table-secondary fw-bold">
+                                    <tr>
+                                        <td colspan="4" class="text-end">Total Received (Successful):</td>
+                                        <td colspan="3">₦{{ "%.2f"|format(total_received) }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        {% if pagination.pages > 1 %}
+                        <nav class="mt-3">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                                    <a class="page-link"
+                                        href="{{ url_for('admin_bp.payments', page=pagination.prev_num, status=status_filter, date_from=date_from, date_to=date_to) }}">«</a>
+                                </li>
+                                {% for pg in pagination.iter_pages(left_edge=2, right_edge=2, left_current=2,
+                                right_current=2) %}
+                                {% if pg %}
+                                <li class="page-item {% if pg == pagination.page %}active{% endif %}">
+                                    <a class="page-link"
+                                        href="{{ url_for('admin_bp.payments', page=pg, status=status_filter, date_from=date_from, date_to=date_to) }}">{{
+                                        pg }}</a>
+                                </li>
+                                {% else %}
+                                <li class="page-item disabled"><span class="page-link">…</span></li>
+                                {% endif %}
+                                {% endfor %}
+                                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                                    <a class="page-link"
+                                        href="{{ url_for('admin_bp.payments', page=pagination.next_num, status=status_filter, date_from=date_from, date_to=date_to) }}">»</a>
+                                </li>
+                            </ul>
+                        </nav>
+                        {% endif %}
+
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-credit-card fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">No payments found for selected filters.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="{{ url_for('static', filename='assets/js/vendors.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/pages/chat-popup.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/icons/feather-icons/feather.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/template.js') }}"></script>
+{% endblock %}

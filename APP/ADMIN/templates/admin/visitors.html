@@ -1,0 +1,171 @@
+{% extends 'layout.html' %}
+
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+{% block content %}
+
+<div class="wrapper">
+    <div id="loader"></div>
+
+    {% include 'sidebar.html' %}
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+        <div class="container-full">
+            <!-- Content Header (Page header) -->
+            <div class="content-header">
+                <div class="d-flex align-items-center">
+                    <div class="me-auto">
+                        <h4 class="page-title">Visitors | First Timers</h4>
+                        <div class="d-inline-block align-items-center">
+                            <nav>
+                                <ol class="breadcrumb">
+                                    <li class="breadcrumb-item"><a href="{{ url_for('admin_bp.dashboard') }}"><i
+                                            class="mdi mdi-home-outline"></i></a></li>
+                                    <li class="breadcrumb-item" aria-current="page">Visitors</li>
+                                    <li class="breadcrumb-item active" aria-current="page">Visitors | First Timers</li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Main content -->
+            <section class="content">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="box">
+                            <div class="box-header no-border">
+                                <h4 class="box-title">Visitors Info</h4>
+                            </div>
+                        </div>
+                    </div>
+                    {% for mem in members|reverse %}
+                    <div class="col-lg-4 col-12">
+                        <div class="box">
+                            <div class="box-body text-center">
+                                <div class="mb-20 mt-20">
+                                    {% if mem.gender == 'female' %}
+                                    <img src="{{url_for('static', filename='assets/images/avatar/avatar-2.png')}}"
+                                         width="150" class="rounded-circle bg-info-light" alt="user"/>
+                                    {% else %}
+                                    <img src="{{url_for('static', filename='assets/images/avatar/avatar-4.png')}}"
+                                         width="150" class="rounded-circle bg-info-light" alt="user"/>
+                                    {% endif %}
+                                    <h4 class="mt-20 mb-0">{{ mem.firstname }} {{ mem.lastname }}</h4>
+                                    <a href="mailto:dummy@gmail.com">{{ mem.email }}</a>
+                                </div>
+                                <div class="badge badge-pill badge-info-light fs-16">{{mem.city}}</div>
+                                <div class="badge badge-pill badge-success-light fs-16"><a
+                                        href="https://wa.me/{{mem.phone}}?text=Hi, this is {{ current_user.name.capitalize() }} from {{ title.capitalize() }}"
+                                        target="_blank"><i class="fa fa-whatsapp"></i></a></div>
+                                <div class="badge badge-pill badge-primary-light fs-16"><a href="tel:{{mem.phone}}"
+                                                                                           target="_blank"><i
+                                        class="fa fa-phone"></i></a></div>
+                                <div class="badge badge-pill badge-warning-light fs-16" data-bs-toggle="tooltip"
+                                     data-placement="top" title="{{mem.address}}"><i class="fa fa-home"></i></div>
+                            </div>
+                            <div class="p-25 mt-15 bt-1">
+                                <div class="row">
+                                    <div class="col-6 be-1">
+                                        <a href="mailto:{{mem.email}}" target="_blank"
+                                           class="link d-flex align-items-center justify-content-center font-medium">
+                                            <span class="fa fa-envelope fs-20 me-5"></span>Message</a>
+                                    </div>
+                                    <div class="col-6">
+                                        <a href="#"
+                                           class="link d-flex align-items-center justify-content-center font-medium"
+                                           data-bs-toggle="modal" data-bs-target="#exampleModal{{mem.id}}">
+                                            <span class="fa fa-user fs-20 me-5"></span>Profile
+                                        </a>
+                                        <!--- User info modal -->
+                                        <div class="modal modal-fill" data-backdrop="false" id="exampleModal{{mem.id}}"
+                                             tabindex="-1" style="display: block;" aria-modal="true" role="dialog">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Visitors Profile | <small>{{
+                                                            mem.firstname }} {{ mem.lastname }}</small></h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                                aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="row">
+                                                            <div class="col-6">
+                                                                <p class="text-dark">Name: <b class="text-success">{{
+                                                                    mem.firstname }} {{ mem.lastname }}</b></p>
+                                                                <p class="text-dark">Email: <b class="text-success">{{
+                                                                    mem.email }}</b></p>
+                                                                <p class="text-dark">Phone: <b class="text-success">{{
+                                                                    mem.phone }}</b></p>
+                                                                <p class="text-dark">Address: <b class="text-success">{{
+                                                                    mem.address }}</b></p>
+                                                                <p class="text-dark">City: <b class="text-success">{{
+                                                                    mem.city }}</b></p>
+                                                                <p class="text-dark">Postal Code: <b
+                                                                        class="text-success">{{ mem.postcode }}</b></p>
+<!--                                                                <p class="text-dark">Gender: <b class="text-success">{{mem.gender }}</b></p>-->
+                                                                <p class="text-dark">Date of Birth: <b
+                                                                        class="text-success">{{ mem.dob }}</b></p>
+                                                            </div>
+                                                            <div class="col-6">
+<!--                                                                <p class="text-dark">Occupation: <b-->
+<!--                                                                        class="text-success">{{ mem.occupation }}</b>-->
+<!--                                                                </p>-->
+                                                                <p class="text-dark">Prayer Points: <b
+                                                                        class="text-success">{{ mem.prayer }}</b>
+                                                                </p>
+                                                                <p class="text-dark">Have Children: <b
+                                                                        class="text-success">{{
+                                                                    mem.any_children }}</b></p>
+                                                                <p class="text-dark">Children: <b
+                                                                        class="text-success">{{ mem.name_of_children }}</b></p>
+                                                                <p class="text-dark">Date: <b
+                                                                        class="text-success">{{ mem.date }}</b>
+                                                                </p>
+<!--                                                                <p class="text-dark">Account Status: <b-->
+<!--                                                                        class="text-success">{{ mem.status }}</b></p>-->
+                                                                <a href="#" class="btn btn-outline btn-danger"><i
+                                                                        class="fa fa-trash"> Delete Profile</i></a>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            <!-- /.content -->
+        </div>
+    </div>
+    <!-- /.content-wrapper -->
+
+
+</div>
+
+</div>
+<!-- ./wrapper -->
+
+
+{% endblock %}
+{% block script %}
+
+<!-- Vendor JS -->
+<script src="{{url_for('static', filename='assets/js/vendors.min.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/chat-popup.js')}}"></script>
+<script src="{{url_for('static', filename='assets/icons/feather-icons/feather.min.js')}}"></script>
+
+<!-- Chat-Bot Admin App -->
+<script src="{{url_for('static', filename='assets/js/template.js')}}"></script>
+
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'layout.html' %}
+
+{% block body_style %}hold-transition light-skin theme-primary fixed{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <div id="loader"></div>
+    {% include 'sidebar.html' %}
+    {% include 'flash.html' %}
+
+    <div class="content-wrapper">
+        <div class="container-full">
+            <div class="content-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <div class="me-auto">
+                        <h4 class="page-title bg-gradient-primary fw-bold text-white p-3 rounded-top shadow-sm">
+                            🚚 Order Details
+                        </h4>
+                        <nav class="mt-2">
+                            <ol class="breadcrumb bg-light p-2 rounded shadow-sm mb-0">
+                                <li class="breadcrumb-item"><a href="{{ url_for('admin_bp.dashboard') }}" class="text-dark fw-bold"><i class="mdi mdi-home-outline"></i> Home</a></li>
+                                <li class="breadcrumb-item"><a href="{{ url_for('admin_bp.orders') }}" class="text-dark fw-bold">Orders</a></li>
+                                <li class="breadcrumb-item active text-primary fw-bold" aria-current="page">Details</li>
+                            </ol>
+                        </nav>
+                    </div>
+                    <a href="{{ url_for('admin_bp.orders') }}" class="btn btn-secondary mt-3 mt-md-0"><i class="fas fa-arrow-left me-1"></i> Back</a>
+                </div>
+            </div>
+
+            <section class="content py-4">
+                <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                    <div class="bg-gradient-primary text-white p-4">
+                        <h5 class="fw-bold mb-1"><i class="fas fa-hashtag me-2"></i>Ref: {{ order.ref }}</h5>
+                        <small><i class="fas fa-calendar me-2"></i>Created on {{ order.created_at.strftime('%d %B %Y %H:%M') }}</small>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-user me-2"></i>Customer</h6>
+                                <p><strong>Name:</strong> {{ order.customer.full_name if order.customer else 'N/A' }}</p>
+                                <p><strong>Phone:</strong> {{ order.customer.phone if order.customer else 'N/A' }}</p>
+                                <p><strong>Email:</strong> {{ order.customer.email if order.customer else 'N/A' }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-id-badge me-2"></i>Driver</h6>
+                                <p><strong>Name:</strong> {{ order.assigned_driver.full_name if order.assigned_driver else 'Unassigned' }}</p>
+                                <p><strong>Phone:</strong> {{ order.assigned_driver.phone if order.assigned_driver else 'N/A' }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-map-marker-alt me-2"></i>Pickup & Delivery</h6>
+                                <p><strong>Pickup Address:</strong> {{ order.pickup_address }}</p>
+                                <p><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+                                <p><strong>Receiver:</strong> {{ order.receiver_name }} ({{ order.receiver_phone }})</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-box me-2"></i>Package</h6>
+                                <p><strong>Content:</strong> {{ order.package_content }}</p>
+                                <p><strong>Description:</strong> {{ order.package_description }}</p>
+                                <p><strong>Weight:</strong> {{ order.package_weight }} kg</p>
+                                <p><strong>Vehicle Type ID:</strong> {{ order.vehicle_type_id }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-money-bill-wave me-2"></i>Cost</h6>
+                                <p><strong>Base Fare:</strong> ₦{{ order.base_fare or 0 }}</p>
+                                <p><strong>Raw Cost:</strong> ₦{{ order.raw_cost or 0 }}</p>
+                                <p><strong>Delivery Cost:</strong> ₦{{ order.delivery_cost or 0 }}</p>
+                                <p><strong>Payment:</strong> {{ order.payment_status|capitalize }} (Ref: {{ order.payment_reference or 'N/A' }})</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-road me-2"></i>Distance & Routing</h6>
+                                <p><strong>Straight Line:</strong> {{ order.distance_straight_line_km }} km</p>
+                                <p><strong>Adjusted:</strong> {{ order.distance_adjusted_km }} km</p>
+                                <p><strong>Multiplier:</strong> {{ order.distance_multiplier }}</p>
+                                <p><strong>Price/Km:</strong> ₦{{ order.vehicle_price_per_km }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-clock me-2"></i>Schedule & Status</h6>
+                                <p><strong>Scheduled Time:</strong> {{ order.scheduled_time.strftime('%d %B %Y %H:%M') if order.scheduled_time else 'N/A' }}</p>
+                                <p><strong>Status:</strong> {{ order.status|capitalize }}</p>
+                                <p><strong>Created At:</strong> {{ order.created_at.strftime('%d %B %Y %H:%M') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.assign-driver-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+            const orderId = e.currentTarget.dataset.id;
+            document.getElementById('assign_driver_order_id').value = orderId;
+            new bootstrap.Modal(document.getElementById('assignDriverModal')).show();
+        });
+    });
+    document.getElementById('assignDriverSubmit').addEventListener('click', () => {
+        document.getElementById('assignDriverForm').submit();
+    });
+
+    document.querySelectorAll('.change-status-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+            const orderId = e.currentTarget.dataset.id;
+            document.getElementById('change_status_order_id').value = orderId;
+            new bootstrap.Modal(document.getElementById('changeStatusModal')).show();
+        });
+    });
+    document.getElementById('changeStatusSubmit').addEventListener('click', () => {
+        document.getElementById('changeStatusForm').submit();
+    });
+
+    document.querySelectorAll('.delete-order-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+            if (confirm('Are you sure you want to delete this order?')) {
+                const orderId = e.currentTarget.dataset.id;
+                window.location.href = `/admin/orders/delete/${orderId}`;
+            }
+        });
+    });
+</script>
+{% endblock %}
+
+
+
+
+{% block script %}
+
+<!-- Vendor JS -->
+<script src="{{url_for('static', filename='assets/js/vendors.min.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/chat-popup.js')}}"></script>
+<script src="{{url_for('static', filename='assets/icons/feather-icons/feather.min.js')}}"></script>
+
+<script src="{{url_for('static', filename='assets/vendor_components/bootstrap-tagsinput/dist/bootstrap-tagsinput.js')}}"></script>
+<script src="{{url_for('static', filename='assets/vendor_components/chart.js-master/Chart.min.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="{{url_for('static', filename='assets/charts/echarts.min.js')}}"></script>
+
+<!-- Resources -->
+<script src="{{url_for('static', filename='assets/charts/index.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/xy.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/radar.js')}}"></script>
+<script src="{{url_for('static', filename='assets/charts/themes/Animated.js')}}"></script>
+
+<!-- Chat-Bot Admin App -->
+<script src="{{url_for('static', filename='assets/js/template.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/overview.js')}}"></script>
+{% endblock %}

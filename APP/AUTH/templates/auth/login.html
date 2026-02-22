@@ -1,0 +1,107 @@
+{% extends 'layout.html' %}
+{% block style %}
+.jqstooltip { position: absolute;left: 0px;top: 0px;visibility: hidden;background: rgb(0, 0, 0) transparent;background-color: rgba(0,0,0,0.6);filter:progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000);-ms-filter: "progid:DXImageTransform.Microsoft.gradient(startColorstr=#99000000, endColorstr=#99000000)";color: white;font: 10px arial, san serif;text-align: left;white-space: nowrap;padding: 5px;border: 1px solid white;box-sizing: content-box;z-index: 10000;}.jqsfield { color: white;font: 10px arial, san serif;text-align: left;}
+{% endblock %}
+{% block body_style %}hold-transition theme-primary bg-img{% endblock %}
+{% block inline_body_style %}
+background-image:
+    linear-gradient(rgba(0, 158, 228, 0.8), rgba(239, 108, 23, 0.8)),
+    url('/static/assets/images/auth-bg/church_mem.jpg');
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+background-attachment: fixed; /* Optional: for parallax effect */
+{% endblock %}
+{% block content %}
+{% include 'flash.html' %}
+
+<div class="container h-p100">
+    <div class="row align-items-center justify-content-md-center h-p100">
+
+        <div class="col-12">
+            <div class="row justify-content-center g-0">
+                <div class="col-lg-5 col-md-8 col-12">
+                    <div class="bg-white rounded10 shadow-lg">
+                        <div class="content-top-agile p-20 pb-0">
+                            <a href="#" class=""> <img
+                                    src="{{ url_for('static', filename='assets/images/jp.png') }}" width="20%"></a>
+                            <h2 class="text-brand-blue">Admin <b class="text-brand-orange">Login</b></h2>
+                            <p class="mb-0">{{title}}</p>
+                        </div>
+                        <div class="p-40">
+                            <form action="{{ url_for('auth_bp.login') }}" method="post" id="loginForm">
+    <div class="form-group">
+        <div class="input-group mb-3">
+            <span class="input-group-text bg-transparent">
+                <i class="ti-user"></i>
+            </span>
+            <input type="text"
+                   class="form-control ps-15 bg-transparent"
+                   name="identifier"
+                   placeholder="Enter email or phone number"
+                   autocomplete="username"
+                   required>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="input-group mb-3">
+            <span class="input-group-text bg-transparent">
+                <i class="ti-lock"></i>
+            </span>
+            <input type="password"
+                   class="form-control ps-15 bg-transparent"
+                   name="password"
+                   placeholder="Password"
+                   autocomplete="current-password"
+                   required>
+        </div>
+    </div>
+
+    <div class="row align-items-center">
+        <div class="col-6">
+            <div class="checkbox">
+                <input type="checkbox" id="remember_me" name="remember">
+                <label for="remember_me">Remember Me</label>
+            </div>
+        </div>
+
+        <div class="col-6 text-end">
+            <a href="{{ url_for('auth_bp.forget_password') }}" class="hover-warning">
+                <i class="ion ion-locked"></i> Forgot password?
+            </a>
+        </div>
+    </div>
+
+    <div class="col-12 text-center mt-3">
+        <button type="submit" class="btn btn-brand-blue mt-10">SIGN IN</button>
+    </div>
+</form>
+
+                            <div class="text-center">
+                                <p class="mt-15 mb-0">Don't have an account? <a href="{{ url_for('auth_bp.signup') }}"
+                                                                                class="text-brand-orange ms-5">Sign Up</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <!--						<div class="text-center">-->
+                    <!--						  <p class="mt-20 text-white">- Sign With -</p>-->
+                    <!--						  <p class="gap-items-2 mb-20">-->
+                    <!--							  <a class="btn btn-social-icon btn-round btn-facebook" href="#"><i class="fa fa-facebook"></i></a>-->
+                    <!--							  <a class="btn btn-social-icon btn-round btn-twitter" href="#"><i class="fa fa-twitter"></i></a>-->
+                    <!--							  <a class="btn btn-social-icon btn-round btn-instagram" href="#"><i class="fa fa-instagram"></i></a>-->
+                    <!--							</p>	-->
+                    <!--						</div>-->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% block script %}
+<!-- Vendor JS -->
+<script src="{{url_for('static', filename='assets/js/vendors.min.js')}}"></script>
+<script src="{{url_for('static', filename='assets/js/pages/chat-popup.js')}}"></script>
+<script src="{{url_for('static', filename='assets/icons/feather-icons/feather.min.js')}}"></script>
+{% endblock %}
+{% endblock %}
